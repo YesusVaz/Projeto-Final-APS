@@ -2,6 +2,8 @@
 
 > Parcial 01 · 11/11/2026 · decisões registradas em [ADR-001](adr/ADR-001-persistencia-sqlite.md) e [ADR-002](adr/ADR-002-camadas-e-regras-no-dominio.md)
 
+> **Branch `entrega-minima`:** a arquitetura em camadas, os padrões e as decisões valem como estão. O código desta branch só tem os serviços do Núcleo (autenticação, lote, estoque, alimentação e configuração do alerta); os demais serviços citados existem na branch `dev`.
+
 ## 1. Visão geral
 
 O sistema é um **monorepo** com um backend Java (regras de negócio e API REST) e um frontend React. O backend segue uma arquitetura em camadas: o controller só traduz HTTP, o service orquestra o caso de uso e verifica a autorização, e as **regras de negócio ficam no domínio** (`model` e `policy`), onde os testes unitários as alcançam sem banco nem HTTP.

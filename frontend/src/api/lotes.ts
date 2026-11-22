@@ -1,6 +1,5 @@
 import { chamar } from './http'
 import type {
-  CategoriaHistorico,
   Especie,
   MotivoSaida,
   NivelAlerta,
@@ -31,29 +30,6 @@ export type LoteDetalhe = Lote & {
   historico: MovimentoLote[]
 }
 
-export type IdadeLote = {
-  loteId: number
-  codigo: string
-  dataAlojamento: string
-  idadeInicialDias: number
-  data: string
-  idadeDias: number
-  semanas: number
-}
-
-export type ItemHistorico = {
-  data: string
-  hora: string | null
-  categoria: CategoriaHistorico
-  descricao: string
-}
-
-export type HistoricoLote = {
-  lote: Lote
-  consistente: boolean
-  itens: ItemHistorico[]
-}
-
 export type NovoLote = {
   codigoLancamento: string
   especie: Especie
@@ -74,11 +50,6 @@ export type AlertaMortalidade = {
 export const listarLotes = (token: string) => chamar<Lote[]>('/lotes', { token })
 
 export const consultarLote = (token: string, id: number) => chamar<LoteDetalhe>(`/lotes/${id}`, { token })
-
-export const idadeDoLote = (token: string, id: number) => chamar<IdadeLote>(`/lotes/${id}/idade`, { token })
-
-export const historicoDoLote = (token: string, id: number) =>
-  chamar<HistoricoLote>(`/lotes/${id}/historico`, { token })
 
 export const cadastrarLote = (token: string, novo: NovoLote) =>
   chamar<Lote>('/lotes', { metodo: 'POST', token, corpo: novo })

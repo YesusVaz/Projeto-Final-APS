@@ -11,39 +11,12 @@ export type Acao =
   | 'registrarAlimentacao'
   | 'movimentarEstoque'
   | 'cadastrarInsumo'
-  | 'registrarVacinacao'
-  | 'registrarOcorrencia'
-  | 'registrarProducao'
   | 'consultarAlertasEstoque'
-  | 'consultarAlertasSanitarios'
-  | 'gerenciarUsuarios'
-  | 'consultarAuditoria'
-  | 'cadastrarFornecedor'
   | 'configurarLimites'
-  | 'gerenciarFinanceiro'
-  | 'registrarHigienizacao'
-  | 'registrarIluminacao'
-  | 'consultarProdutividade'
-  | 'consultarGestao'
-  | 'abrirChamado'
-  | 'gerenciarChamados'
-  | 'exportarDados'
-  | 'gerenciarBackup'
 
 const PERMITIDAS: Record<Exclude<Perfil, 'gestor'>, Acao[]> = {
-  tecnico: [
-    'cadastrarLote',
-    'encerrarLote',
-    'registrarBaixa',
-    'registrarEntradaAnimais',
-    'registrarVacinacao',
-    'registrarOcorrencia',
-    'consultarAlertasSanitarios',
-    'registrarProducao',
-    'registrarIluminacao',
-    'abrirChamado',
-  ],
-  funcionario: ['registrarMortalidade', 'movimentarEstoque', 'registrarAlimentacao', 'registrarProducao', 'registrarHigienizacao', 'abrirChamado'],
+  tecnico: ['cadastrarLote', 'encerrarLote', 'registrarBaixa', 'registrarEntradaAnimais'],
+  funcionario: ['registrarMortalidade', 'movimentarEstoque', 'registrarAlimentacao'],
 }
 
 export function permite(perfil: Perfil, acao: Acao): boolean {

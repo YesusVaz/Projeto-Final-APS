@@ -1,8 +1,6 @@
 package br.ufpb.aps.granja.api;
 
 import br.ufpb.aps.granja.api.dto.AlertaDto;
-import br.ufpb.aps.granja.api.dto.HistoricoLoteDto;
-import br.ufpb.aps.granja.api.dto.IdadeLoteDto;
 import br.ufpb.aps.granja.api.dto.LoteDetalheDto;
 import br.ufpb.aps.granja.api.dto.LoteDto;
 import br.ufpb.aps.granja.api.dto.MortalidadeDto;
@@ -10,7 +8,6 @@ import br.ufpb.aps.granja.model.Especie;
 import br.ufpb.aps.granja.model.Lote;
 import br.ufpb.aps.granja.model.MotivoEncerramento;
 import br.ufpb.aps.granja.model.Quantidade;
-import br.ufpb.aps.granja.service.HistoricoLoteService;
 import br.ufpb.aps.granja.service.LoteService;
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -24,15 +21,13 @@ import static br.ufpb.aps.granja.api.CorpoJson.inteiro;
 import static br.ufpb.aps.granja.api.CorpoJson.inteiroOpcional;
 import static br.ufpb.aps.granja.api.CorpoJson.textoOpcional;
 
-/** Lotes, mortalidade, baixas, idade, historico completo e os alertas de mortalidade. */
+/** Lotes (UC04), mortalidade (UC06), baixas e os alertas de mortalidade. */
 final class LoteController implements Controller {
 
     private final LoteService lotes;
-    private final HistoricoLoteService historico;
 
-    LoteController(LoteService lotes, HistoricoLoteService historico) {
+    LoteController(LoteService lotes) {
         this.lotes = lotes;
-        this.historico = historico;
     }
 
     @Override
@@ -45,8 +40,6 @@ final class LoteController implements Controller {
                 Rota.post("/api/lotes/(\\d+)/mortalidades", this::registrarMortalidade),
                 Rota.post("/api/lotes/(\\d+)/baixas", this::registrarBaixa),
                 Rota.post("/api/lotes/(\\d+)/entradas", this::registrarEntrada),
-                Rota.get("/api/lotes/(\\d+)/idade", this::idade),
-                Rota.get("/api/lotes/(\\d+)/historico", this::historico),
                 Rota.get("/api/alertas-mortalidade", this::listarAlertas));
     }
 
@@ -95,15 +88,6 @@ final class LoteController implements Controller {
         Lote lote = lotes.registrarEntrada(r.usuario(), r.id(), inteiro(c, "quantidade"),
                 textoOpcional(c, "observacao"), codigo(c), LocalDateTime.now());
         return Resposta.criado(LoteDto.de(lote));
-    }
-
-    /** ?data=AAAA-MM-DD opcional. Sem ela, idade de hoje. */
-    private Resposta idade(Requisicao r) {
-        return Resposta.ok(IdadeLoteDto.de(lotes.idade(r.usuario(), r.id(), r.dataDaConsulta("data"))));
-    }
-
-    private Resposta historico(Requisicao r) {
-        return Resposta.ok(HistoricoLoteDto.de(historico.historico(r.usuario(), r.id())));
     }
 
     private Resposta listarAlertas(Requisicao r) {

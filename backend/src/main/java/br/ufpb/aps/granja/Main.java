@@ -4,13 +4,12 @@ import br.ufpb.aps.granja.api.ApiGranja;
 import br.ufpb.aps.granja.persistencia.Banco;
 
 import java.io.IOException;
-import java.nio.file.Path;
 
 /**
  * Ponto de entrada. Sem argumento, o banco fica so na memoria e some ao fechar.
  * Com um caminho de arquivo (argumento ou variavel GRANJA_DB), o banco grava nesse .db.
  * Com --demo (ou GRANJA_DEMO=1), cria dados de exemplo se o banco ainda nao tiver lotes.
- * A porta vem da variavel PORTA (padrao 8080) e a pasta dos backups da variavel BACKUPS (padrao ./backups).
+ * A porta vem da variavel PORTA (padrao 8080).
  * O endereco de escuta vem de HOST (padrao 127.0.0.1; no Docker usa 0.0.0.0).
  */
 public final class Main {
@@ -30,13 +29,12 @@ public final class Main {
             }
         }
         Banco banco = arquivo != null ? Banco.arquivo(arquivo) : Banco.memoria();
-        // os backups vao pra pasta da variavel BACKUPS (padrao: ./backups)
-        Composicao.Aplicacao app = Composicao.criar(banco, Path.of(System.getenv().getOrDefault("BACKUPS", "backups")));
+        Composicao.Aplicacao app = Composicao.criar(banco);
         UsuariosDeDemonstracao.semear(app);
         if (demo) {
             try {
                 System.out.println(DadosDeDemonstracao.semear(app)
-                        ? "Dados de exemplo criados (lotes, estoque, financeiro, chamados e usuários extras)."
+                        ? "Dados de exemplo criados (lotes, estoque, alimentação e mortalidade)."
                         : "Dados de exemplo não criados: o banco já tem lotes.");
             } catch (RuntimeException e) {
                 // por exemplo, um banco em arquivo que ja tem os usuarios de exemplo mas nenhum lote

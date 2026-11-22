@@ -28,24 +28,16 @@ O `Main` cria três usuários. As senhas padrão são estas, e podem ser trocada
 | `tecnico` | `tecnico123` | Técnico |
 | `funcionario` | `funcionario123` | Funcionário |
 
-## O que existe
+## O que existe (branch `entrega-minima`)
 
 | Área | Telas | Quem usa |
 |---|---|---|
-| Acesso | Entrar, Criar conta | público |
+| Acesso | Entrar | público |
 | Início | resumo, alertas recentes, atalhos | todos |
-| Lotes | lista, detalhe com histórico por abas, novo lote, adicionar aves, mortalidade, alimentação, baixa, encerramento; menu "Manejo" (higienização, iluminação); produtividade do lote | conforme o perfil; produtividade só o gestor |
+| Lotes | lista, detalhe com histórico de movimentos, novo lote, adicionar aves, mortalidade, alimentação, baixa, encerramento | conforme o perfil |
 | Estoque | lista, novo insumo, entrada e saída | funcionário, gestor |
-| Sanidade | ocorrências, tratamentos, vacinações | técnico, gestor |
-| Produção | postura, pesagem e gráfico do indicador | técnico, funcionário, gestor |
-| Alertas | mortalidade, sanidade e estoque | todos (abas conforme o perfil) |
-| Fornecedores | lista e cadastro | gestor |
-| Financeiro | compras (dão entrada no estoque), despesas, receitas e relatório do período | gestor |
-| Neste mês (no Início) | receitas, despesas, lucro, aves perdidas, ração e ovos do mês | gestor |
-| Relatórios | gráficos de desempenho e relatório gerencial | gestor |
-| Dados | exportação em CSV e cópias de segurança do banco | gestor |
-| Suporte | abrir chamado e acompanhar; o gestor vê todos e responde | todos |
-| Menu do perfil | Configurações, Suporte, Relatórios, Dados, Usuários, Auditoria | Configurações e Suporte para todos; o resto só o gestor |
+| Alertas | mortalidade e estoque | todos (estoque só o gestor) |
+| Configurações | conta e limites do alerta de mortalidade | todos (limites só o gestor) |
 
 Quem decide o que cada perfil pode fazer é o backend (responde 403). O front só esconde o que a pessoa não pode usar, em `src/sessao/permissoes.ts`.
 
@@ -60,7 +52,7 @@ Quem decide o que cada perfil pode fazer é o backend (responde 403). O front s�
 
 ## Padrões de tela
 
-- Registros e cadastros abrem em painel lateral, com o fundo desfocado, sobre a lista da área (`?novo=1`, `?mortalidade=1`, `?alimentacao=1`, `?higienizacao=1`, `?iluminacao=1`, `?entrada=1`, `?vacinar=1`, `?compra=1`, `?despesa=1`, `?receita=1`). Telas inteiras ficam para listas e relatórios.
+- Registros e cadastros abrem em painel lateral, com o fundo desfocado, sobre a lista da área (`?novo=1`, `?mortalidade=1`, `?alimentacao=1` e `?entrada=1`). Telas inteiras ficam para listas e relatórios.
 - Todo envio usa um código de lançamento (idempotência): duplo clique ou reenvio não duplica nada.
 - Toda tela tem estado de carregando, vazio, erro e sucesso.
 - A navbar destaca a tela atual com um destaque que desliza e pode ser arrastado. As setas do teclado também trocam de tela.

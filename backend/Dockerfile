@@ -15,8 +15,8 @@ RUN useradd --system --create-home --home-dir /home/granja granja \
 WORKDIR /app
 COPY --from=build /app /app
 USER granja
-# o banco e os backups ficam em /dados (volume), assim sobrevivem a recriacao do contêiner
-ENV HOST=0.0.0.0 PORTA=8080 GRANJA_DB=/dados/granja.db BACKUPS=/dados/backups
+# o banco fica em /dados (volume), assim sobrevivem a recriacao do contêiner
+ENV HOST=0.0.0.0 PORTA=8080 GRANJA_DB=/dados/granja.db
 VOLUME /dados
 EXPOSE 8080
 CMD ["java", "-cp", "/app/*", "br.ufpb.aps.granja.Main"]

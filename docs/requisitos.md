@@ -5,6 +5,8 @@
 
 Este documento especifica o sistema usando o **AveTrack** como referência (ver [Origem e adaptações](#1-origem-e-adaptações)), revisando o que não serve para o recorte de APS e acrescentando regras próprias para consistência de saldo, idempotência e alerta por limite.
 
+> **Branch `entrega-minima`:** o código desta branch implementa só os 7 casos de uso do **Núcleo** (UC02, UC04, UC06, UC07, UC08, UC09 e UC13). Os níveis Meta descritos abaixo estão implementados na branch `dev`; aqui são apenas especificação.
+
 ---
 
 ## 1. Origem e adaptações

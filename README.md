@@ -1,16 +1,30 @@
 # Sistema de Gestão para Granjas
 
+> **Branch `entrega-minima`: o escopo mínimo da entrega final.** Aqui está só o **Núcleo** (7 dos 30 casos de uso), reaproveitando a arquitetura, o design e os padrões do projeto. A branch `dev` é a evolução: tem os 30 casos de uso. Para ver a diferença: `git diff entrega-minima..dev --stat`.
+
 Projeto do **Grupo 13** da disciplina de Análise e Projeto de Sistemas (APS 2026.2), UFPB Campus IV, Prof. Dr. Dorgival Netto. Autor: Yesus Lucas (equipe individual).
 
-O sistema controla uma granja de frango de corte e de poedeiras: lotes de aves, mortalidade, estoque de insumos, alimentação, sanidade, produção, financeiro e relatórios para o gestor. O domínio e os 30 casos de uso vêm do AveTrack, projeto de outro grupo, revisto neste trabalho (ver [`docs/requisitos.md`](docs/requisitos.md)).
+O sistema controla uma granja de frango de corte e de poedeiras: lotes de aves, mortalidade, estoque de insumos e alimentação. O domínio vem do AveTrack, projeto de outro grupo, revisto neste trabalho (ver [`docs/requisitos.md`](docs/requisitos.md)).
 
-## O que tem
+## O que tem nesta branch
+
+| UC | Caso de uso | Quem |
+|---|---|---|
+| UC02 | Autenticar no sistema | todos |
+| UC04 | Cadastrar lote (inclui entrada de aves, baixa e encerramento) | Técnico, Gestor |
+| UC06 | Registrar mortalidade (com alerta por limite) | Funcionário, Gestor |
+| UC07 | Cadastrar insumo | Gestor |
+| UC08 | Registrar entrada e saída de estoque | Funcionário, Gestor |
+| UC09 | Monitorar alerta de estoque mínimo | Gestor |
+| UC13 | Registrar alimentação (baixa a ração do estoque) | Funcionário, Gestor |
+
+Também entra a configuração dos limites do alerta de mortalidade (só o Gestor), porque o alerta do UC06 depende dela.
 
 - **Backend** em Java 17 e Maven, com a API REST sobre o `HttpServer` do JDK (sem framework) e banco SQLite. Camadas: controller, service, model, policy e repository.
-- **Frontend** em React 19, TypeScript, Vite e Tailwind v4, na pasta [`frontend/`](frontend/).
+- **Frontend** em React 19, TypeScript, Vite e Tailwind v4, na pasta [`frontend/`](frontend/). Telas: login, início, lotes (lista e detalhe), estoque, alertas e configurações.
 - **Três perfis** (Gestor, Técnico e Funcionário), com a autorização checada no serviço e não só na tela. A API responde 403 quando a ação não é permitida.
-- **30 casos de uso** implementados, em 8 módulos: acesso e auditoria, lotes, estoque, sanidade, manejo e produção, financeiro, gestão e relatórios, sistema e suporte.
-- **229 testes automatizados** no backend.
+- **111 testes automatizados** no backend.
+- **Banco persistente** (SQLite em arquivo) e **Docker**.
 
 ### Os desafios do enunciado
 
@@ -23,7 +37,7 @@ O sistema controla uma granja de frango de corte e de poedeiras: lotes de aves, 
 | Não repetir o mesmo lançamento | RN22, código de lançamento único |
 | Alerta por limite que pode variar | RN24, padrão Strategy, com limites configuráveis |
 
-Padrões de projeto: **Strategy** (política de alerta), **Factory Method** (criação da política) e **Observer** (barramento de eventos, auditoria e alertas).
+Padrões de projeto: **Strategy** (política de alerta), **Factory Method** (criação da política) e **Observer** (barramento de eventos, auditoria e alertas). Decisões em [`docs/adr/`](docs/adr/).
 
 ## Como rodar
 
@@ -39,20 +53,20 @@ mvn -q -pl backend dependency:build-classpath -Dmdep.outputFile=cp.txt
 java -cp "backend/target/classes:$(cat backend/cp.txt)" br.ufpb.aps.granja.Main
 ```
 
-Para guardar os dados, passe o caminho de um arquivo como argumento (`... br.ufpb.aps.granja.Main granja.db`). Variáveis: `PORTA` (padrão 8080) e `BACKUPS` (pasta das cópias de segurança, padrão `./backups`).
+Para guardar os dados, passe o caminho de um arquivo como argumento (`... br.ufpb.aps.granja.Main granja.db`) ou use `GRANJA_DB`. Variáveis: `PORTA` (padrão 8080) e `HOST` (padrão 127.0.0.1).
 
-Para testar com dados de exemplo (5 lotes, estoque com alertas, 6 meses de financeiro, chamados e usuários extras), acrescente `--demo` (ou defina `GRANJA_DEMO=1`): `... br.ufpb.aps.granja.Main --demo`. Os dados só são criados se ainda não existir nenhum lote; usuários extras: `maria` (técnico), `joao`, `carlos` (funcionários) e `ana` (inativa), todos com senha `demo12345`.
+Para testar com dados de exemplo (4 lotes, 6 insumos com alguns abaixo do mínimo, alimentação e mortalidade que disparam alertas), acrescente `--demo` (ou defina `GRANJA_DEMO=1`). Os dados só são criados se ainda não existir nenhum lote.
 
 ### Com Docker (banco persistente)
 
 Precisa só do Docker. Na raiz do projeto:
 
 ```bash
-docker compose up --build            # sobe backend + frontend
+docker compose up --build                 # sobe backend + frontend
 GRANJA_DEMO=1 docker compose up --build   # na primeira vez, já com dados de exemplo
 ```
 
-Abra http://localhost:3000 (login `gestor` / `gestor123`). O banco (`granja.db`) e as cópias de segurança ficam no volume `granja-dados`, então os dados continuam depois de `docker compose down` e de subir de novo. Só `docker compose down -v` apaga o volume (e os dados). O backend não é exposto fora do Docker: o nginx do frontend repassa `/api` para ele. Fora do Docker, o mesmo efeito vem de `GRANJA_DB=caminho/granja.db` (ou do argumento com o caminho do arquivo).
+Abra http://localhost:3000 (login `gestor` / `gestor123`). O banco (`granja.db`) fica no volume `granja-dados`, então os dados continuam depois de `docker compose down` e de subir de novo. Só `docker compose down -v` apaga o volume. O backend não é exposto fora do Docker: o nginx do frontend repassa `/api` para ele.
 
 ```bash
 # interface, em outro terminal
@@ -73,9 +87,9 @@ Detalhes do frontend em [`frontend/README.md`](frontend/README.md).
 
 Troque as senhas antes de qualquer uso real.
 
-## O que fica fora
+## O que fica fora desta branch
 
-Backup automático diário, exportação em XLSX (a exportação é em CSV), HTTPS, adequação à LGPD e a medição de desempenho com 100 mil registros estão declarados como fora desta entrega em [`docs/requisitos.md`](docs/requisitos.md), seção 6. A restauração de um backup é feita fora do sistema, trocando o arquivo `.db`.
+Os outros 23 casos de uso (usuários e auditoria, idade e histórico do lote, fornecedores, sanidade, produção, financeiro, relatórios, backup, exportação e suporte) estão implementados na branch `dev`. Nesta, eles aparecem nos documentos só como especificação.
 
 ## Documentos
 

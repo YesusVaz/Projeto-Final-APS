@@ -6,14 +6,11 @@ import { permite } from '../../sessao/permissoes'
 import { useLogado } from '../../sessao/sessaoContexto'
 import { soAtivos } from '../comum/formulario'
 import { PainelAlimentacao } from '../registros/PainelAlimentacao'
-import { PainelHigienizacao } from '../registros/PainelHigienizacao'
-import { PainelIluminacao } from '../registros/PainelIluminacao'
 import { PainelMortalidade } from '../registros/PainelMortalidade'
 
 type Props = { lotes: Lote[]; onConcluir: () => void }
 
-// os registros do dia abrem em painel lateral sobre a lista de lotes, por ?mortalidade=1, ?alimentacao=1,
-// ?higienizacao=1 e ?iluminacao=1
+// os registros do dia abrem em painel lateral sobre a lista de lotes, por ?mortalidade=1 e ?alimentacao=1
 // (com &lote=ID quando ja se sabe o lote). o painel de cada um so existe pra quem tem permissao
 export function PaineisRegistro({ lotes, onConcluir }: Props) {
   const { perfil } = useLogado()
@@ -27,12 +24,6 @@ export function PaineisRegistro({ lotes, onConcluir }: Props) {
       ) : null}
       {permite(perfil, 'registrarAlimentacao') ? (
         <PainelDeAlimentacao aberto={params.has('alimentacao')} onFechar={fechar} lotes={lotes} loteInicial={loteInicial} onConcluir={onConcluir} />
-      ) : null}
-      {permite(perfil, 'registrarHigienizacao') ? (
-        <PainelHigienizacao aberto={params.has('higienizacao')} onFechar={fechar} lotes={soAtivos(lotes)} loteInicial={loteInicial} onConcluir={onConcluir} />
-      ) : null}
-      {permite(perfil, 'registrarIluminacao') ? (
-        <PainelIluminacao aberto={params.has('iluminacao')} onFechar={fechar} lotes={soAtivos(lotes)} loteInicial={loteInicial} onConcluir={onConcluir} />
       ) : null}
     </>
   )

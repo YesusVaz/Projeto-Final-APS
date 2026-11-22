@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { listarAlertasMortalidade } from '../api/lotes'
 import { useCarregar } from '../hooks/useCarregar'
-import { permite, ROTULO_PERFIL } from '../sessao/permissoes'
+import { ROTULO_PERFIL } from '../sessao/permissoes'
 import { useLogado, useSessao } from '../sessao/sessaoContexto'
 import {
   Avatar,
@@ -21,7 +21,7 @@ import { idAtivo, itensDoPerfil, type IdNav } from './navegacao'
 import { RotaAnimada } from './RotaAnimada'
 
 // no celular a barra de baixo comporta 4 itens + o "+". o resto vira link dentro do "+"
-const ITENS_NO_CELULAR: IdNav[] = ['inicio', 'lotes', 'alertas', 'producao']
+const ITENS_NO_CELULAR: IdNav[] = ['inicio', 'lotes', 'estoque', 'alertas']
 
 function iniciais(nome: string) {
   const partes = nome.trim().split(/\s+/)
@@ -76,29 +76,6 @@ export function LayoutApp() {
       <MenuItem icone="ajustes" onSelecionar={() => navegar('/configuracao')}>
         Configurações
       </MenuItem>
-      <MenuItem icone="info" onSelecionar={() => navegar('/suporte')}>
-        Suporte
-      </MenuItem>
-      {permite(perfil, 'consultarGestao') ? (
-        <MenuItem icone="producao" onSelecionar={() => navegar('/relatorios')}>
-          Relatórios
-        </MenuItem>
-      ) : null}
-      {permite(perfil, 'exportarDados') ? (
-        <MenuItem icone="baixar" onSelecionar={() => navegar('/dados')}>
-          Dados
-        </MenuItem>
-      ) : null}
-      {permite(perfil, 'gerenciarUsuarios') ? (
-        <MenuItem icone="usuarios" onSelecionar={() => navegar('/usuarios')}>
-          Usuários
-        </MenuItem>
-      ) : null}
-      {permite(perfil, 'consultarAuditoria') ? (
-        <MenuItem icone="arquivo" onSelecionar={() => navegar('/auditoria')}>
-          Auditoria
-        </MenuItem>
-      ) : null}
       <MenuItem icone="sair" onSelecionar={() => void sair()}>
         Sair
       </MenuItem>

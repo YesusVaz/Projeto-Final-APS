@@ -133,9 +133,11 @@ class AutenticacaoServiceTest {
 
     // cadastro publico: sem perfil nem status na mao de quem se cadastra
 
+    // validacoes do cadastro (feito na subida do sistema, pelo Main)
+
     @Test
-    void cadastroPublicoCriaFuncionarioAtivoComEmailEmMinusculas() {
-        Usuario novo = auth.cadastrarPublico("ana.lima", "  Ana.Lima@Granja.LOCAL ", "Ana Lima", "senha-ana");
+    void cadastroGuardaEmailEmMinusculas() {
+        Usuario novo = auth.cadastrar("ana.lima", "  Ana.Lima@Granja.LOCAL ", "Ana Lima", "senha-ana", Perfil.FUNCIONARIO);
 
         assertEquals(Perfil.FUNCIONARIO, novo.perfil());
         assertTrue(novo.ativo());
@@ -146,75 +148,37 @@ class AutenticacaoServiceTest {
     @Test
     void emailRepetidoEhRecusadoIgnorandoMaiusculas() {
         assertThrows(EmailJaExisteException.class,
-                () -> auth.cadastrarPublico("outra", "GESTOR@granja.local", "Outra", "senha-outra"));
+                () -> auth.cadastrar("outra", "GESTOR@granja.local", "Outra", "senha-outra", Perfil.FUNCIONARIO));
     }
 
     @Test
-    void loginRepetidoEhRecusadoNoCadastroPublico() {
+    void loginRepetidoEhRecusado() {
         assertThrows(LoginJaExisteException.class,
-                () -> auth.cadastrarPublico("tecnico", "outro@granja.local", "Outro", "senha-outra"));
+                () -> auth.cadastrar("tecnico", "outro@granja.local", "Outro", "senha-outra", Perfil.FUNCIONARIO));
     }
 
     @Test
     void emailInvalidoEhRecusado() {
         for (String invalido : new String[] {"sem-arroba", "ana@", "ana@dominio", "ana @granja.local"}) {
             assertThrows(IllegalArgumentException.class,
-                    () -> auth.cadastrarPublico("ana", invalido, "Ana Lima", "senha-ana"), invalido);
+                    () -> auth.cadastrar("ana", invalido, "Ana Lima", "senha-ana", Perfil.FUNCIONARIO), invalido);
         }
-    }
-
-    // cadastro pelo gestor: perfil e status escolhidos por ele
-
-    @Test
-    void gestorCadastraUsuarioComPerfilEEscolhidos() {
-        Usuario novo = auth.cadastrarUsuario(c.gestor, "joana", "joana@granja.local", "Joana Lima",
-                "senha-joana", Perfil.FUNCIONARIO, true);
-
-        assertEquals("joana", novo.login());
-        assertEquals("joana@granja.local", novo.email());
-        assertEquals("Joana Lima", novo.nome());
-        assertEquals(Perfil.FUNCIONARIO, novo.perfil());
-        assertTrue(novo.ativo());
-        assertEquals("joana", auth.autenticar("joana", "senha-joana").login());
-    }
-
-    @Test
-    void gestorCadastraUsuarioInativo() {
-        Usuario novo = auth.cadastrarUsuario(c.gestor, "marcos", "marcos@granja.local", "Marcos Reis",
-                "senha-marcos", Perfil.TECNICO, false);
-
-        assertFalse(novo.ativo());
-        assertThrows(AutenticacaoException.class, () -> auth.autenticar("marcos", "senha-marcos"));
-    }
-
-    @Test
-    void soOGestorCadastraUsuario() {
-        assertThrows(AcessoNegadoException.class, () -> auth.cadastrarUsuario(c.tecnico, "joana",
-                "joana@granja.local", "Joana Lima", "senha-joana", Perfil.FUNCIONARIO, true));
-        assertThrows(AcessoNegadoException.class, () -> auth.cadastrarUsuario(c.funcionario, "joana",
-                "joana@granja.local", "Joana Lima", "senha-joana", Perfil.FUNCIONARIO, true));
-    }
-
-    @Test
-    void loginRepetidoEhRecusado() {
-        assertThrows(LoginJaExisteException.class, () -> auth.cadastrarUsuario(c.gestor, "tecnico",
-                "outro@granja.local", "Outro", "senha-outra", Perfil.FUNCIONARIO, true));
     }
 
     @Test
     void loginComCaracterInvalidoEhRecusado() {
-        assertThrows(IllegalArgumentException.class, () -> auth.cadastrarUsuario(c.gestor, "ana lima",
-                "ana@granja.local", "Ana Lima", "senha-ana", Perfil.FUNCIONARIO, true));
-        assertThrows(IllegalArgumentException.class, () -> auth.cadastrarUsuario(c.gestor, "ab",
-                "ana@granja.local", "Ana Lima", "senha-ana", Perfil.FUNCIONARIO, true));
+        assertThrows(IllegalArgumentException.class,
+                () -> auth.cadastrar("ana lima", "ana@granja.local", "Ana Lima", "senha-ana", Perfil.FUNCIONARIO));
+        assertThrows(IllegalArgumentException.class,
+                () -> auth.cadastrar("ab", "ana@granja.local", "Ana Lima", "senha-ana", Perfil.FUNCIONARIO));
     }
 
     @Test
     void senhaAcimaDe72BytesEhRecusada() {
         String longa = "a".repeat(73);
 
-        assertThrows(IllegalArgumentException.class, () -> auth.cadastrarUsuario(c.gestor, "ana",
-                "ana@granja.local", "Ana Lima", longa, Perfil.FUNCIONARIO, true));
+        assertThrows(IllegalArgumentException.class,
+                () -> auth.cadastrar("ana", "ana@granja.local", "Ana Lima", longa, Perfil.FUNCIONARIO));
     }
 
     /** Relogio que o teste controla, pra fazer a sessao vencer sem esperar 8 horas. */

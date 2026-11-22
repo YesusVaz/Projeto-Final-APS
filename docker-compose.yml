@@ -13,7 +13,7 @@ services:
       GRANJA_SENHA_TECNICO: ${GRANJA_SENHA_TECNICO:-}
       GRANJA_SENHA_FUNCIONARIO: ${GRANJA_SENHA_FUNCIONARIO:-}
     volumes:
-      - granja-dados:/dados      # banco (granja.db) e backups
+      - granja-dados:/dados      # banco (granja.db)
     restart: unless-stopped
     # sem "ports": so o frontend enxerga o backend, pela rede interna
 

@@ -2,6 +2,8 @@
 
 Os fontes ficam em [`uml/*.mmd`](.) e as imagens renderizadas em [`../img/`](../img/). O GitHub desenha os blocos Mermaid abaixo diretamente.
 
+> **Branch `entrega-minima`:** a arquitetura em camadas, os padrões e as decisões valem como estão. O código desta branch só tem os serviços do Núcleo (autenticação, lote, estoque, alimentação e configuração do alerta); os demais serviços citados existem na branch `dev`.
+
 ## 1. Domínio e políticas (implementado)
 
 Corresponde às classes de `backend/src/main/java/br/ufpb/aps/granja/model` e `.../policy`. Imagem: [`classes-dominio.png`](../img/classes-dominio.png).

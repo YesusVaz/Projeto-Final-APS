@@ -1,6 +1,6 @@
 import { AnimatePresence } from 'motion/react'
 import { useCallback, useRef, useState, type FormEvent } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { Navigate, useLocation, useNavigate } from 'react-router'
 import { ErroApi } from '../../api/http'
 import { entrar as entrarNaApi, type Sessao } from '../../api/sessao'
 import { useSessao } from '../../sessao/sessaoContexto'
@@ -93,12 +93,6 @@ export function Entrar() {
           Entrar
         </Botao>
       </form>
-      <p inert={fase !== null} className="mt-6 text-center text-[15px] text-ink-3">
-        Ainda não tem conta?{' '}
-        <Link to="/cadastro" className="rounded font-medium text-accent hover:underline hover:underline-offset-4">
-          Criar conta
-        </Link>
-      </p>
       <AnimatePresence>{fase ? <TransicaoOvo fase={fase} aoConcluir={concluir} /> : null}</AnimatePresence>
     </>
   )

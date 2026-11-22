@@ -17,8 +17,6 @@ export type TipoMovimentoLote =
   | 'BAIXA_DESCARTE'
   | 'BAIXA_TRANSFERENCIA'
 
-export type CategoriaHistorico = 'MOVIMENTO' | 'ALIMENTACAO' | 'VACINACAO' | 'OCORRENCIA' | 'TRATAMENTO' | 'PRODUCAO' | 'HIGIENIZACAO' | 'ILUMINACAO'
-
 export const ROTULO_ESPECIE: Record<Especie, string> = {
   FRANGO_CORTE: 'Frango de corte',
   POEDEIRA: 'Poedeira',
@@ -35,15 +33,13 @@ export const ROTULO_MOTIVO: Record<MotivoSaida, string> = {
   TRANSFERENCIA: 'Transferência',
 }
 
-export const ROTULO_CATEGORIA_HISTORICO: Record<CategoriaHistorico, string> = {
-  MOVIMENTO: 'Movimento',
-  ALIMENTACAO: 'Alimentação',
-  VACINACAO: 'Vacinação',
-  OCORRENCIA: 'Ocorrência',
-  TRATAMENTO: 'Tratamento',
-  PRODUCAO: 'Produção',
-  HIGIENIZACAO: 'Higienização',
-  ILUMINACAO: 'Iluminação',
+export const ROTULO_TIPO_MOVIMENTO: Record<TipoMovimentoLote, string> = {
+  ENTRADA_INICIAL: 'Entrada inicial',
+  ENTRADA_ADICIONAL: 'Entrada de aves',
+  MORTALIDADE: 'Mortalidade',
+  BAIXA_VENDA: 'Baixa por venda',
+  BAIXA_DESCARTE: 'Baixa por descarte',
+  BAIXA_TRANSFERENCIA: 'Baixa por transferência',
 }
 
 export const ROTULO_NIVEL: Record<NivelAlerta, string> = {

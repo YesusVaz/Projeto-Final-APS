@@ -2,7 +2,6 @@ package br.ufpb.aps.granja.service;
 
 import br.ufpb.aps.granja.evento.BarramentoEventos;
 import br.ufpb.aps.granja.evento.OperacaoRealizada;
-import br.ufpb.aps.granja.model.Acao;
 import br.ufpb.aps.granja.model.Perfil;
 import br.ufpb.aps.granja.model.Usuario;
 import br.ufpb.aps.granja.model.excecao.AutenticacaoException;
@@ -47,7 +46,6 @@ public final class AutenticacaoService {
     private static final int MAX_TENTATIVAS = 5;
     private static final Duration TEMPO_BLOQUEIO = Duration.ofMinutes(15);
     /** Quem se cadastra sozinho entra como funcionario, que e o perfil de menos poder. */
-    private static final Perfil PERFIL_PUBLICO = Perfil.FUNCIONARIO;
 
     /** O que o login devolve: o token pras proximas chamadas e o usuario logado. */
     public record SessaoAberta(String token, Usuario usuario) {
@@ -138,23 +136,6 @@ public final class AutenticacaoService {
         if (token != null) {
             sessoes.remove(token);
         }
-    }
-
-    /** Cadastro publico: a pessoa cria a propria conta. Perfil e status ficam fixos, nao vem do pedido. */
-    public Usuario cadastrarPublico(String login, String email, String nome, String senha) {
-        Usuario novo = criar(login, email, nome, senha, PERFIL_PUBLICO, true);
-        auditar("Usuário " + novo.login() + " criou a própria conta como " + novo.perfil());
-        return novo;
-    }
-
-    /** Cadastro feito pelo gestor, com perfil e status escolhidos por ele. Sem gestor logado, nao passa. */
-    public Usuario cadastrarUsuario(Usuario autor, String login, String email, String nome, String senha,
-                                    Perfil perfil, boolean ativo) {
-        Autorizacao.exigir(autor, Acao.CADASTRAR_USUARIO);
-        Usuario novo = criar(login, email, nome, senha, perfil, ativo);
-        auditar("Usuário " + novo.login() + " cadastrado como " + novo.perfil() + (ativo ? "" : ", inativo")
-                + " por " + autor.login());
-        return novo;
     }
 
     /** Cria usuario na subida do sistema, sem autor. Usado pelo Main e pelos testes. */

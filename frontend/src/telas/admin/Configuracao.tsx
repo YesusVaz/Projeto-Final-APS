@@ -1,12 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { consultarConfiguracaoAlerta, consultarParametros, salvarConfiguracaoAlerta, salvarParametros, type ConfiguracaoAlerta, type Parametros } from '../../api/admin'
+import { consultarConfiguracaoAlerta, salvarConfiguracaoAlerta, type ConfiguracaoAlerta } from '../../api/admin'
 import { ROTULO_CRITERIO, type CriterioAlerta } from '../../api/tiposExtras'
 import { useCarregar } from '../../hooks/useCarregar'
 import { permite, ROTULO_PERFIL } from '../../sessao/permissoes'
 import { useLogado, useSessao } from '../../sessao/sessaoContexto'
 import { Aviso, Botao, CabecalhoPagina, Campo, Cartao, Entrada, EsqueletoLista, Fichas, Pagina, Selo, TituloSecao, useToast } from '../../ui'
 import { Carregavel } from '../comum/Carregavel'
-import { inteiroPositivo } from '../comum/formulario'
 import { useEnvio } from '../lotes/useEnvio'
 
 function iniciais(nome: string) {
@@ -21,7 +20,7 @@ export function Configuracao() {
   const veParametros = permite(perfil, 'configurarLimites')
   return (
     <Pagina>
-      <CabecalhoPagina titulo="Configurações" descricao="Sua conta e, para o gestor, os limites que o sistema usa nos alertas." />
+      <CabecalhoPagina titulo="Configurações" descricao="Sua conta e, para o gestor, os limites do alerta de mortalidade." />
 
       <Cartao className="flex max-w-[1040px] flex-wrap items-center gap-5">
         <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-barra-fundo text-xl font-medium text-ink-hover">{iniciais(nome)}</span>
@@ -37,23 +36,19 @@ export function Configuracao() {
         </Botao>
       </Cartao>
 
-      {veParametros ? <Parametros /> : null}
+      {veParametros ? <Limites /> : null}
     </Pagina>
   )
 }
 
-function Parametros() {
+function Limites() {
   const alerta = useCarregar(consultarConfiguracaoAlerta)
-  const parametros = useCarregar(consultarParametros)
   return (
     <section className="mt-12">
-      <TituloSecao>Parâmetros do sistema</TituloSecao>
-      <div className="mt-4 grid max-w-[1040px] gap-6 lg:grid-cols-2">
+      <TituloSecao>Limites de alerta</TituloSecao>
+      <div className="mt-4 max-w-[520px]">
         <Carregavel carga={alerta.carga} recarregar={alerta.recarregar} esqueleto={<EsqueletoLista linhas={3} />}>
           {(dados) => <FormAlerta inicial={dados} />}
-        </Carregavel>
-        <Carregavel carga={parametros.carga} recarregar={parametros.recarregar} esqueleto={<EsqueletoLista linhas={3} />}>
-          {(dados) => <FormParametros inicial={dados} />}
         </Carregavel>
       </div>
     </section>
@@ -110,48 +105,6 @@ function FormAlerta({ inicial }: { inicial: ConfiguracaoAlerta }) {
         </div>
         <Botao type="submit" disabled={enviando} className="min-h-11 self-start">
           {enviando ? 'Salvando...' : 'Salvar limites'}
-        </Botao>
-      </form>
-    </Cartao>
-  )
-}
-
-function FormParametros({ inicial }: { inicial: Parametros }) {
-  const { token } = useLogado()
-  const avisar = useToast()
-  const { enviando, erro, enviar } = useEnvio()
-  const [vacina, setVacina] = useState(String(inicial.diasAvisoVacina))
-  const [ocorrencia, setOcorrencia] = useState(String(inicial.diasOcorrenciaAberta))
-  const [erros, setErros] = useState<Partial<Record<'vacina' | 'ocorrencia', string>>>({})
-
-  async function submeter(e: FormEvent) {
-    e.preventDefault()
-    const novos = {
-      vacina: inteiroPositivo(vacina, undefined, 'O prazo'),
-      ocorrencia: inteiroPositivo(ocorrencia, undefined, 'O prazo'),
-    }
-    setErros(novos)
-    if (novos.vacina || novos.ocorrencia) return
-    await enviar(async () => {
-      await salvarParametros(token, { diasAvisoVacina: Number(vacina), diasOcorrenciaAberta: Number(ocorrencia) })
-      avisar({ texto: 'Parâmetros de sanidade salvos.' })
-    })
-  }
-
-  return (
-    <Cartao>
-      <h2 className="text-lg font-medium tracking-[-0.015em]">Alertas de sanidade</h2>
-      <p className="mt-1 mb-5 text-sm text-ink-3">Com quantos dias de antecedência o sistema avisa e quando uma ocorrência vira alerta.</p>
-      <form onSubmit={(e) => void submeter(e)} noValidate className="flex flex-col gap-4">
-        {erro ? <Aviso tom="critico">{erro}</Aviso> : null}
-        <Campo rotulo="Avisar reforço de vacina (dias antes)" erro={erros.vacina}>
-          {(c) => <Entrada {...c} mono type="number" inputMode="numeric" min={1} value={vacina} onChange={(e) => setVacina(e.target.value)} />}
-        </Campo>
-        <Campo rotulo="Ocorrência aberta vira alerta após (dias)" erro={erros.ocorrencia}>
-          {(c) => <Entrada {...c} mono type="number" inputMode="numeric" min={1} value={ocorrencia} onChange={(e) => setOcorrencia(e.target.value)} />}
-        </Campo>
-        <Botao type="submit" disabled={enviando} className="min-h-11 self-start">
-          {enviando ? 'Salvando...' : 'Salvar parâmetros'}
         </Botao>
       </form>
     </Cartao>

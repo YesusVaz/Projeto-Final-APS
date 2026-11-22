@@ -2,7 +2,7 @@ import { motion } from 'motion/react'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { numero } from '../../api/formatar'
-import { idadeDoLote, listarAlertasMortalidade, listarLotes, type Lote } from '../../api/lotes'
+import { listarAlertasMortalidade, listarLotes, type Lote } from '../../api/lotes'
 import { ROTULO_ESPECIE, ROTULO_NIVEL, ROTULO_STATUS_LOTE, type NivelAlerta } from '../../api/tipos'
 import { useCarregar } from '../../hooks/useCarregar'
 import { permite } from '../../sessao/permissoes'
@@ -54,9 +54,7 @@ export function Lotes() {
   const podeCadastrar = permite(perfil, 'cadastrarLote')
   const podeMortalidade = permite(perfil, 'registrarMortalidade')
   const podeAlimentar = permite(perfil, 'registrarAlimentacao')
-  const podeHigienizar = permite(perfil, 'registrarHigienizacao')
-  const podeIluminar = permite(perfil, 'registrarIluminacao')
-  const temRegistro = podeMortalidade || podeAlimentar || podeHigienizar || podeIluminar
+  const temRegistro = podeMortalidade || podeAlimentar
   const novoAberto = podeCadastrar && params.has('novo')
   const niveis = nivelPorLote(alertas.carga.situacao === 'pronto' ? alertas.carga.dados : [])
   const abrirNovo = () => setParams({ novo: '1' })
@@ -98,16 +96,6 @@ export function Lotes() {
                 {podeAlimentar ? (
                   <MenuItem icone="racao" descricao="Ração servida ao lote" onSelecionar={() => setParams({ alimentacao: '1' })}>
                     Alimentação
-                  </MenuItem>
-                ) : null}
-                {podeHigienizar ? (
-                  <MenuItem icone="sanidade" descricao="Limpeza e desinfecção do galpão" onSelecionar={() => setParams({ higienizacao: '1' })}>
-                    Higienização
-                  </MenuItem>
-                ) : null}
-                {podeIluminar ? (
-                  <MenuItem icone="ajustes" descricao="Horas de luz por dia" onSelecionar={() => setParams({ iluminacao: '1' })}>
-                    Iluminação
                   </MenuItem>
                 ) : null}
               </Menu>
@@ -193,7 +181,6 @@ function TabelaLotes({ lotes, niveis }: PropsLista) {
           <Linha>
             <Cab>Código</Cab>
             <Cab>Espécie</Cab>
-            <Cab>Idade</Cab>
             <Cab numerica>Inicial</Cab>
             <Cab numerica>Saldo</Cab>
             <Cab>Situação</Cab>
@@ -211,7 +198,6 @@ function TabelaLotes({ lotes, niveis }: PropsLista) {
                 </Link>
               </Cel>
               <Cel>{ROTULO_ESPECIE[l.especie]}</Cel>
-              <Cel className="tabular-nums">{l.status === 'ATIVO' ? <IdadeDoLote id={l.id} /> : <span className="text-ink-3">—</span>}</Cel>
               <Cel numerica className="font-mono">
                 {numero(l.quantidadeInicial)}
               </Cel>
@@ -243,13 +229,6 @@ function TabelaLotes({ lotes, niveis }: PropsLista) {
       </Tabela>
     </motion.div>
   )
-}
-
-// cada linha busca a idade do proprio lote. se falhar, mostra traco e o resto da tabela segue
-function IdadeDoLote({ id }: { id: number }) {
-  const { carga } = useCarregar((token) => idadeDoLote(token, id), id)
-  if (carga.situacao !== 'pronto') return <span className="text-ink-3">—</span>
-  return <>{carga.dados.idadeDias} dias</>
 }
 
 function ListaLotes({ lotes, niveis }: PropsLista) {

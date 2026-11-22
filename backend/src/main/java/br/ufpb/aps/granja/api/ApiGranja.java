@@ -33,22 +33,11 @@ public final class ApiGranja {
     public ApiGranja(Composicao.Aplicacao app) {
         this.autenticacao = app.autenticacao();
         List<Controller> controllers = List.of(
-                new AutenticacaoController(app.autenticacao(), app.usuarios()),
-                new LoteController(app.lotes(), app.historico()),
+                new AutenticacaoController(app.autenticacao()),
+                new LoteController(app.lotes()),
                 new AlimentacaoController(app.alimentacao()),
                 new InsumoController(app.estoque()),
-                new ConfiguracaoAlertaController(app.configuracao()),
-                new ParametrosController(app.parametros()),
-                new AuditoriaController(app.consultaAuditoria()),
-                new FornecedorController(app.fornecedores()),
-                new SanidadeController(app.sanidade(), app.alertasSanitarios()),
-                new ProducaoController(app.producao()),
-                new FinanceiroController(app.financeiro()),
-                new ManejoController(app.manejo(), app.produtividade()),
-                new GestaoController(app.gestao()),
-                new ChamadoController(app.chamados()),
-                new ExportacaoController(app.exportacao()),
-                new BackupController(app.backups()));
+                new ConfiguracaoAlertaController(app.configuracao()));
         controllers.forEach(c -> rotas.addAll(c.rotas()));
     }
 
