@@ -85,7 +85,7 @@
             }
           },
           "422": {
-            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, etc.).",
             "content": {
               "application/json": {
                 "schema": {
@@ -253,7 +253,7 @@
             }
           },
           "409": {
-            "description": "Código de lançamento já usado.",
+            "description": "Código de lançamento já usado ou lote encerrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -263,7 +263,7 @@
             }
           },
           "422": {
-            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, etc.).",
             "content": {
               "application/json": {
                 "schema": {
@@ -433,7 +433,7 @@
             }
           },
           "409": {
-            "description": "Código de lançamento já usado.",
+            "description": "Código de lançamento já usado ou lote encerrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -443,7 +443,7 @@
             }
           },
           "422": {
-            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, etc.).",
             "content": {
               "application/json": {
                 "schema": {
@@ -546,7 +546,7 @@
             }
           },
           "409": {
-            "description": "Código de lançamento já usado.",
+            "description": "Código de lançamento já usado ou lote encerrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -556,7 +556,7 @@
             }
           },
           "422": {
-            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, etc.).",
             "content": {
               "application/json": {
                 "schema": {
@@ -658,7 +658,7 @@
             }
           },
           "409": {
-            "description": "Código de lançamento já usado.",
+            "description": "Código de lançamento já usado ou lote encerrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -668,7 +668,7 @@
             }
           },
           "422": {
-            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, etc.).",
             "content": {
               "application/json": {
                 "schema": {
@@ -771,7 +771,7 @@
             }
           },
           "409": {
-            "description": "Código de lançamento já usado.",
+            "description": "Código de lançamento já usado ou lote encerrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -781,7 +781,7 @@
             }
           },
           "422": {
-            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, etc.).",
             "content": {
               "application/json": {
                 "schema": {
@@ -884,7 +884,7 @@
             }
           },
           "409": {
-            "description": "Código de lançamento já usado.",
+            "description": "Código de lançamento já usado ou lote encerrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -894,7 +894,7 @@
             }
           },
           "422": {
-            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, etc.).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1070,7 +1070,7 @@
             }
           },
           "422": {
-            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, etc.).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1223,7 +1223,7 @@
             }
           },
           "409": {
-            "description": "Código de lançamento já usado.",
+            "description": "Código de lançamento já usado ou lote encerrado.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1233,7 +1233,7 @@
             }
           },
           "422": {
-            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, etc.).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1357,7 +1357,7 @@
             }
           },
           "422": {
-            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, etc.).",
             "content": {
               "application/json": {
                 "schema": {
