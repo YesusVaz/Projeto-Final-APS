@@ -53,6 +53,8 @@ mvn -q -pl backend dependency:build-classpath -Dmdep.outputFile=cp.txt
 java -cp "backend/target/classes:$(cat backend/cp.txt)" br.ufpb.aps.granja.Main
 ```
 
+Com a API no ar, a documentação interativa (Scalar) fica em http://127.0.0.1:8080/api/docs, e a especificação OpenAPI em `/api/openapi.json`. Na página, faça `POST /login`, copie o `token` e cole em Authorize. A página carrega o Scalar de uma CDN, então precisa de internet no navegador. No Docker, o endereço é http://localhost:3000/api/docs.
+
 Para guardar os dados, passe o caminho de um arquivo como argumento (`... br.ufpb.aps.granja.Main granja.db`) ou use `GRANJA_DB`. Variáveis: `PORTA` (padrão 8080) e `HOST` (padrão 127.0.0.1).
 
 Para testar com dados de exemplo (4 lotes, 6 insumos com alguns abaixo do mínimo, alimentação e mortalidade que disparam alertas), acrescente `--demo` (ou defina `GRANJA_DEMO=1`). Os dados só são criados se ainda não existir nenhum lote.

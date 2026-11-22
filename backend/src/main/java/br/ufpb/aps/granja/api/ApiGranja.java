@@ -43,6 +43,7 @@ public final class ApiGranja {
                 ? InetAddress.getLoopbackAddress() : InetAddress.getByName(endereco);
         HttpServer servidor = HttpServer.create(new InetSocketAddress(host, porta), 0);
         servidor.createContext("/api/", this::tratar);
+        Documentacao.registrar(servidor);
         servidor.start();
         return servidor;
     }

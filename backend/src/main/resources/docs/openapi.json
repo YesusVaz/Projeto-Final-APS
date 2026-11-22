@@ -1,0 +1,1856 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API do Sistema de Gestão para Granjas",
+    "version": "1.0.0",
+    "description": "Escopo mínimo (Núcleo): UC02, UC04, UC06, UC07, UC08, UC09 e UC13.\n\nFaça `POST /login`, copie o `token` e informe em **Authorize** (Bearer). As datas usam AAAA-MM-DD e os enums vão em MAIÚSCULO.\n\nPerfis: **Gestor** faz tudo; **Técnico** cuida dos lotes (cadastro, entrada, baixa e encerramento); **Funcionário** registra mortalidade, alimentação e movimentos de estoque."
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Acesso"
+    },
+    {
+      "name": "Lotes"
+    },
+    {
+      "name": "Alimentação"
+    },
+    {
+      "name": "Estoque"
+    },
+    {
+      "name": "Alertas"
+    },
+    {
+      "name": "Configuração"
+    }
+  ],
+  "paths": {
+    "/login": {
+      "post": {
+        "tags": [
+          "Acesso"
+        ],
+        "summary": "Autenticar (UC02)",
+        "description": "Devolve o token da sessão. Cinco senhas erradas seguidas bloqueiam o login por 15 minutos.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              },
+              "example": {
+                "login": "gestor",
+                "senha": "gestor123"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sessão aberta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sessao"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo JSON inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "tags": [
+          "Acesso"
+        ],
+        "summary": "Encerrar a sessão",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sessão encerrada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lotes": {
+      "get": {
+        "tags": [
+          "Lotes"
+        ],
+        "summary": "Listar lotes",
+        "description": "Perfis: Gestor, Técnico e Funcionário.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de lotes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Lote"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Lotes"
+        ],
+        "summary": "Cadastrar lote (UC04)",
+        "description": "Perfis: Gestor e Técnico. O código do lote (LOT-AAAA-NNN) é gerado pelo sistema.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoLote"
+              },
+              "example": {
+                "codigoLancamento": "LAN-001",
+                "especie": "FRANGO_CORTE",
+                "quantidadeInicial": 2000
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lote criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lote"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo JSON inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Código de lançamento já usado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lotes/{id}": {
+      "get": {
+        "tags": [
+          "Lotes"
+        ],
+        "summary": "Consultar lote com histórico de movimentos",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Identificador do lote."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lote e histórico.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoteDetalhe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lotes/{id}/entradas": {
+      "post": {
+        "tags": [
+          "Lotes"
+        ],
+        "summary": "Registrar entrada de aves",
+        "description": "Perfis: Gestor e Técnico. Exige lote ativo.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Identificador do lote."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Movimento"
+              },
+              "example": {
+                "codigoLancamento": "LAN-002",
+                "quantidade": 200,
+                "observacao": "Reposição"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lote atualizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lote"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo JSON inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Código de lançamento já usado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lotes/{id}/baixas": {
+      "post": {
+        "tags": [
+          "Lotes"
+        ],
+        "summary": "Registrar baixa parcial",
+        "description": "Perfis: Gestor e Técnico. A quantidade não pode passar do saldo (RN07).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Identificador do lote."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Baixa"
+              },
+              "example": {
+                "codigoLancamento": "LAN-003",
+                "motivo": "VENDA",
+                "quantidade": 500
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lote atualizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lote"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo JSON inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Código de lançamento já usado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lotes/{id}/encerramento": {
+      "post": {
+        "tags": [
+          "Lotes"
+        ],
+        "summary": "Encerrar lote (UC04.A)",
+        "description": "Perfis: Gestor e Técnico. Baixa o saldo restante e não pode ser desfeito (RN21).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Identificador do lote."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Encerramento"
+              },
+              "example": {
+                "codigoLancamento": "LAN-004",
+                "motivo": "VENDA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lote encerrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lote"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo JSON inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Código de lançamento já usado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lotes/{id}/mortalidades": {
+      "post": {
+        "tags": [
+          "Lotes"
+        ],
+        "summary": "Registrar mortalidade (UC06)",
+        "description": "Perfis: Gestor e Funcionário. Reduz o saldo e devolve o nível de alerta calculado pela política configurada (RN24).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Identificador do lote."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Movimento"
+              },
+              "example": {
+                "codigoLancamento": "LAN-005",
+                "quantidade": 12,
+                "observacao": "Calor"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Mortalidade registrada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mortalidade"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo JSON inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Código de lançamento já usado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lotes/{id}/alimentacoes": {
+      "post": {
+        "tags": [
+          "Alimentação"
+        ],
+        "summary": "Registrar alimentação (UC13)",
+        "description": "Perfis: Gestor e Funcionário. Baixa a ração do estoque na mesma transação (RN10).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Identificador do lote."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaAlimentacao"
+              },
+              "example": {
+                "codigoLancamento": "LAN-006",
+                "insumoId": 1,
+                "quantidadeKg": 80
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Alimentação registrada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alimentacao"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo JSON inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Código de lançamento já usado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alertas-mortalidade": {
+      "get": {
+        "tags": [
+          "Alertas"
+        ],
+        "summary": "Listar alertas de mortalidade",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alertas abertos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AlertaMortalidade"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/insumos": {
+      "get": {
+        "tags": [
+          "Estoque"
+        ],
+        "summary": "Listar insumos",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de insumos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Insumo"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Estoque"
+        ],
+        "summary": "Cadastrar insumo (UC07)",
+        "description": "Perfil: Gestor.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoInsumo"
+              },
+              "example": {
+                "nome": "Ração inicial",
+                "categoria": "RACAO",
+                "unidade": "kg",
+                "nivelMinimo": 200
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Insumo criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Insumo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo JSON inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/insumos/alertas": {
+      "get": {
+        "tags": [
+          "Alertas"
+        ],
+        "summary": "Insumos abaixo do mínimo (UC09)",
+        "description": "Perfil: Gestor.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Insumos no nível mínimo ou abaixo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Insumo"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/insumos/{id}/movimentos": {
+      "post": {
+        "tags": [
+          "Estoque"
+        ],
+        "summary": "Registrar entrada ou saída de estoque (UC08)",
+        "description": "Perfis: Gestor e Funcionário. A saída não pode passar do saldo (RN07).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Identificador do insumo."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MovimentoEstoque"
+              },
+              "example": {
+                "codigoLancamento": "LAN-007",
+                "tipo": "ENTRADA",
+                "quantidade": 500,
+                "origem": "COMPRA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Insumo atualizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Insumo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo JSON inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Código de lançamento já usado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/configuracao/alerta": {
+      "get": {
+        "tags": [
+          "Configuração"
+        ],
+        "summary": "Consultar limites do alerta de mortalidade",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Configuração atual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoAlerta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Configuração"
+        ],
+        "summary": "Alterar limites do alerta de mortalidade (RN18, RN24)",
+        "description": "Perfil: Gestor. O limite crítico precisa ser maior que o de atenção.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfiguracaoAlerta"
+              },
+              "example": {
+                "criterio": "DIARIO",
+                "atencao": 2.0,
+                "critico": 5.0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configuração salva.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoAlerta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo JSON inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token, token vencido ou credencial errada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O perfil não pode executar esta ação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dado inválido ou regra de negócio violada (saldo insuficiente, lote encerrado, etc.).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Erro": {
+        "type": "object",
+        "properties": {
+          "erro": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "erro"
+        ]
+      },
+      "Login": {
+        "type": "object",
+        "properties": {
+          "login": {
+            "type": "string"
+          },
+          "senha": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "login",
+          "senha"
+        ]
+      },
+      "Sessao": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "login": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "perfil": {
+            "type": "string",
+            "enum": [
+              "GESTOR",
+              "TECNICO",
+              "FUNCIONARIO"
+            ]
+          }
+        }
+      },
+      "Lote": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "codigo": {
+            "type": "string",
+            "example": "LOT-2026-001"
+          },
+          "especie": {
+            "type": "string",
+            "enum": [
+              "FRANGO_CORTE",
+              "POEDEIRA"
+            ]
+          },
+          "quantidadeInicial": {
+            "type": "integer"
+          },
+          "saldo": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ATIVO",
+              "ENCERRADO"
+            ]
+          }
+        }
+      },
+      "MovimentoLote": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "ENTRADA_INICIAL",
+              "ENTRADA_ADICIONAL",
+              "MORTALIDADE",
+              "BAIXA_VENDA",
+              "BAIXA_DESCARTE",
+              "BAIXA_TRANSFERENCIA"
+            ]
+          },
+          "quantidade": {
+            "type": "integer"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "dataHora": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "observacao": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "LoteDetalhe": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Lote"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "consistente": {
+                "type": "boolean",
+                "description": "Verdadeiro quando o saldo é igual à soma dos movimentos (RN06r)."
+              },
+              "historico": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MovimentoLote"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "NovoLote": {
+        "type": "object",
+        "properties": {
+          "codigoLancamento": {
+            "type": "string",
+            "description": "Chave de idempotência: reenviar o mesmo código não duplica o lançamento (RN22).",
+            "example": "LAN-001"
+          },
+          "especie": {
+            "type": "string",
+            "enum": [
+              "FRANGO_CORTE",
+              "POEDEIRA"
+            ]
+          },
+          "quantidadeInicial": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "dataAlojamento": {
+            "type": "string",
+            "format": "date",
+            "description": "Padrão: hoje."
+          },
+          "idadeInicialDias": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Padrão: 0."
+          }
+        },
+        "required": [
+          "codigoLancamento",
+          "especie",
+          "quantidadeInicial"
+        ]
+      },
+      "Movimento": {
+        "type": "object",
+        "properties": {
+          "codigoLancamento": {
+            "type": "string",
+            "description": "Chave de idempotência: reenviar o mesmo código não duplica o lançamento (RN22).",
+            "example": "LAN-001"
+          },
+          "quantidade": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "observacao": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigoLancamento",
+          "quantidade"
+        ]
+      },
+      "Baixa": {
+        "type": "object",
+        "properties": {
+          "codigoLancamento": {
+            "type": "string",
+            "description": "Chave de idempotência: reenviar o mesmo código não duplica o lançamento (RN22).",
+            "example": "LAN-001"
+          },
+          "motivo": {
+            "type": "string",
+            "enum": [
+              "VENDA",
+              "DESCARTE",
+              "TRANSFERENCIA"
+            ]
+          },
+          "quantidade": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "observacao": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigoLancamento",
+          "motivo",
+          "quantidade"
+        ]
+      },
+      "Encerramento": {
+        "type": "object",
+        "properties": {
+          "codigoLancamento": {
+            "type": "string",
+            "description": "Chave de idempotência: reenviar o mesmo código não duplica o lançamento (RN22).",
+            "example": "LAN-001"
+          },
+          "motivo": {
+            "type": "string",
+            "enum": [
+              "VENDA",
+              "DESCARTE",
+              "TRANSFERENCIA"
+            ]
+          }
+        },
+        "required": [
+          "codigoLancamento",
+          "motivo"
+        ]
+      },
+      "Mortalidade": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Lote"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "nivelAlerta": {
+                "type": "string",
+                "enum": [
+                  "NORMAL",
+                  "ATENCAO",
+                  "CRITICO"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "AlertaMortalidade": {
+        "type": "object",
+        "properties": {
+          "loteId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "codigoLote": {
+            "type": "string"
+          },
+          "nivel": {
+            "type": "string",
+            "enum": [
+              "ATENCAO",
+              "CRITICO"
+            ]
+          },
+          "dataHora": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NovaAlimentacao": {
+        "type": "object",
+        "properties": {
+          "codigoLancamento": {
+            "type": "string",
+            "description": "Chave de idempotência: reenviar o mesmo código não duplica o lançamento (RN22).",
+            "example": "LAN-001"
+          },
+          "insumoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "quantidadeKg": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "data": {
+            "type": "string",
+            "format": "date",
+            "description": "Padrão: hoje."
+          }
+        },
+        "required": [
+          "codigoLancamento",
+          "insumoId",
+          "quantidadeKg"
+        ]
+      },
+      "Alimentacao": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "loteId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "insumoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "quantidadeKg": {
+            "type": "integer"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "codigo": {
+            "type": "string"
+          }
+        }
+      },
+      "Insumo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string",
+            "enum": [
+              "RACAO",
+              "VACINA",
+              "MEDICAMENTO",
+              "MATERIAL"
+            ]
+          },
+          "unidade": {
+            "type": "string"
+          },
+          "nivelMinimo": {
+            "type": "integer"
+          },
+          "saldo": {
+            "type": "integer"
+          },
+          "ativo": {
+            "type": "boolean"
+          },
+          "abaixoDoMinimo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "NovoInsumo": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string",
+            "enum": [
+              "RACAO",
+              "VACINA",
+              "MEDICAMENTO",
+              "MATERIAL"
+            ]
+          },
+          "unidade": {
+            "type": "string"
+          },
+          "nivelMinimo": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "nome",
+          "categoria",
+          "unidade",
+          "nivelMinimo"
+        ]
+      },
+      "MovimentoEstoque": {
+        "type": "object",
+        "properties": {
+          "codigoLancamento": {
+            "type": "string",
+            "description": "Chave de idempotência: reenviar o mesmo código não duplica o lançamento (RN22).",
+            "example": "LAN-001"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "ENTRADA",
+              "SAIDA"
+            ]
+          },
+          "quantidade": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "origem": {
+            "type": "string",
+            "enum": [
+              "COMPRA",
+              "ALIMENTACAO",
+              "VACINACAO",
+              "TRATAMENTO",
+              "USO_GERAL"
+            ]
+          }
+        },
+        "required": [
+          "codigoLancamento",
+          "tipo",
+          "quantidade",
+          "origem"
+        ]
+      },
+      "ConfiguracaoAlerta": {
+        "type": "object",
+        "properties": {
+          "criterio": {
+            "type": "string",
+            "enum": [
+              "DIARIO",
+              "ACUMULADO"
+            ],
+            "description": "DIARIO mede a mortalidade do dia; ACUMULADO, a do lote inteiro."
+          },
+          "atencao": {
+            "type": "number",
+            "description": "Percentual."
+          },
+          "critico": {
+            "type": "number",
+            "description": "Percentual, maior que o de atenção."
+          }
+        },
+        "required": [
+          "criterio",
+          "atencao",
+          "critico"
+        ]
+      }
+    }
+  }
+}
