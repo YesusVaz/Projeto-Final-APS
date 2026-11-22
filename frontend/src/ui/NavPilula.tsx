@@ -13,19 +13,14 @@ import { cn } from './cn'
 export type ItemNav<T extends string> = {
   id: T
   rotulo: string
-  // numero pequeno ao lado do nome, tipo alertas abertos
   contador?: number
-  // item redondo so com o rotulo curto (avatar). precisa de descricao pro leitor de tela
   compacto?: boolean
   descricao?: string
-  // botao de acao (o avatar que abre o menu da conta): fica dentro da pilula e nao entra no arraste nem nas
-  // setas, mas o destaque pode circula-lo quando a tela aberta e a dele (ex.: configuracoes)
   acao?: boolean
 }
 
 type Medida = { x: number; largura: number }
 
-// o gesto mora numa ref: muda a cada movimento do ponteiro e nao precisa render
 type Gesto<T> = {
   inicioX: number
   origem: Medida
@@ -33,10 +28,8 @@ type Gesto<T> = {
   previa: T
 }
 
-// quanto o ponteiro precisa andar pra contar como arraste e nao como clique
 const LIMITE_ARRASTE = 4
 
-// sem quique (bounce 0): com quique o destaque passa do item e vaza do fundo da pilula. 0.7s e o ritmo calmo
 const MOLA = { type: 'spring', duration: 0.7, bounce: 0 } as const
 
 type NavPilulaProps<T extends string> = {
@@ -46,28 +39,20 @@ type NavPilulaProps<T extends string> = {
   className?: string
 }
 
-// navbar em pilula, estilo Apple: vidro escuro, destaque que desliza ate o item escolhido
-// e pode ser arrastado. ao soltar, encaixa no item mais proximo. nao fica fixa: quem usa
-// decide onde ela fica (o cabecalho do layout)
 export function NavPilula<T extends string>({ itens, ativo, onMudar, className }: NavPilulaProps<T>) {
   const botoes = useRef(new Map<T, HTMLButtonElement>())
   const navRef = useRef<HTMLElement>(null)
-  // o que o destaque pode escolher. o avatar de conta e so um botao
   const selecionaveis = itens.filter((item) => !item.acao)
-  // posicao e largura do destaque. sao motion values: o arraste mexe neles sem render
   const x = useMotionValue(0)
   const largura = useMotionValue(0)
   const animacoes = useRef<ReturnType<typeof animate>[]>([])
   const posicionado = useRef(false)
-  // true enquanto o destaque desliza. quem remede no meio do caminho refaz o trajeto em vez de pular
   const animando = useRef(false)
   const rodada = useRef(0)
-  // o ativo mais recente, pra os escutadores de resize e fonte nao precisarem ser refeitos a cada troca
   const ativoRef = useRef(ativo)
   const reduzir = useReducedMotion()
   const gesto = useRef<Gesto<T> | null>(null)
   const removerEscutas = useRef<(() => void) | null>(null)
-  // so o item sob o destaque entra no estado, pra cor do texto acompanhar o arraste
   const [previa, setPrevia] = useState<T | null>(null)
 
   function medir(id: T): Medida | null {
@@ -75,8 +60,6 @@ export function NavPilula<T extends string>({ itens, ativo, onMudar, className }
     return botao ? { x: botao.offsetLeft, largura: botao.offsetWidth } : null
   }
 
-  // leva o destaque ate a medida. animado=true usa a mola do Motion, a mesma do seletor do login.
-  // durante o arraste e na primeira medida ele vai direto, sem animar
   const posicionar = useCallback(
     (medida: Medida, animado: boolean) => {
       animacoes.current.forEach((controle) => controle.stop())
@@ -90,7 +73,6 @@ export function NavPilula<T extends string>({ itens, ativo, onMudar, className }
       }
       animando.current = true
       animacoes.current = [animate(x, medida.x, MOLA), animate(largura, medida.largura, MOLA)]
-      // so a ultima rodada pode dizer que terminou; uma parada no meio nao conta
       void Promise.all(animacoes.current).then(() => {
         if (rodada.current === id) animando.current = false
       })
@@ -98,7 +80,6 @@ export function NavPilula<T extends string>({ itens, ativo, onMudar, className }
     [x, largura, reduzir],
   )
 
-  // o item cujo centro fica mais perto do centro do destaque
   function maisProximo(x: number, largura: number): T | null {
     const centro = x + largura / 2
     let escolhido: T | null = null
@@ -115,7 +96,6 @@ export function NavPilula<T extends string>({ itens, ativo, onMudar, className }
     return escolhido
   }
 
-  // o destaque acompanha o item ativo. quando o ativo muda, ele desliza ate la
   useLayoutEffect(() => {
     ativoRef.current = ativo
     if (gesto.current) return
@@ -124,9 +104,6 @@ export function NavPilula<T extends string>({ itens, ativo, onMudar, className }
     posicionado.current = true
   }, [ativo, posicionar])
 
-  // janela redimensionada, fonte carregada depois ou contador aparecendo (a pilula muda de largura):
-  // mede de novo. se o destaque esta deslizando, so corrige o destino. nao pode depender de `ativo`:
-  // senao a cada troca o document.fonts.ready (ja resolvido) rodava na hora e fazia o destaque pular
   useEffect(() => {
     function reposicionar() {
       if (gesto.current) return
@@ -139,13 +116,11 @@ export function NavPilula<T extends string>({ itens, ativo, onMudar, className }
     return () => observador.disconnect()
   }, [posicionar])
 
-  // se o componente sair da tela no meio de um arraste, tira as escutas da janela
   useEffect(() => () => removerEscutas.current?.(), [])
 
   function aoPressionar(evento: PointerReact<HTMLElement>) {
     if (evento.button !== 0) return
     const origem = medir(ativo)
-    // quando o destaque esta no avatar nao ha o que arrastar
     if (!origem || itens.find((i) => i.id === ativo)?.acao) return
     gesto.current = { inicioX: evento.clientX, origem, movido: false, previa: ativo }
     setPrevia(ativo)
@@ -174,7 +149,6 @@ export function NavPilula<T extends string>({ itens, ativo, onMudar, className }
       setPrevia(null)
       if (!atual) return
 
-      // sem arraste, o destaque volta pro ativo e o clique normal do botao faz a troca
       if (!atual.movido) {
         const medida = medir(ativo)
         if (medida) posicionar(medida, true)

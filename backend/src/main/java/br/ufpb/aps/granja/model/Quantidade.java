@@ -2,10 +2,6 @@ package br.ufpb.aps.granja.model;
 
 import br.ufpb.aps.granja.model.excecao.SaldoInsuficienteException;
 
-/**
- * Valor pra quantidades inteiras (animais, kg, unidades). Nunca negativa.
- * Tirar mais do que tem lanca {@link SaldoInsuficienteException}.
- */
 public record Quantidade(int valor) implements Comparable<Quantidade> {
 
     public static final Quantidade ZERO = new Quantidade(0);

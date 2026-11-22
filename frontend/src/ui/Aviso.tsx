@@ -13,14 +13,12 @@ const TONS: Record<TomAviso, { cor: string; icone: NomeIcone }> = {
 
 type AvisoProps = {
   tom?: TomAviso
-  // frase curta em negrito, antes do texto
   destaque?: string
   icone?: NomeIcone
   className?: string
   children?: ReactNode
 }
 
-// aviso dentro da tela. atencao e critico sao anunciados na hora pelo leitor de tela
 export function Aviso({ tom = 'info', destaque, icone, className, children }: AvisoProps) {
   const { cor, icone: padrao } = TONS[tom]
   return (

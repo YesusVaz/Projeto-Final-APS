@@ -13,7 +13,6 @@ import static br.ufpb.aps.granja.api.CorpoJson.dataOpcional;
 import static br.ufpb.aps.granja.api.CorpoJson.inteiro;
 import static br.ufpb.aps.granja.api.CorpoJson.longo;
 
-/** Registro de alimentacao do lote. */
 final class AlimentacaoController implements Controller {
 
     private final AlimentacaoService alimentacao;

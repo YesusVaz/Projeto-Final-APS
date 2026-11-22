@@ -2,7 +2,6 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { useEffect } from 'react'
 import { tempos } from './movimento'
 
-// numero que sobe de 0 ate o valor. com "reduzir movimento" ja aparece no valor final
 export function NumeroAnimado({ valor }: { valor: number }) {
   const reduzir = useReducedMotion()
   const corrente = useMotionValue(reduzir ? valor : 0)

@@ -12,7 +12,6 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Regras de lote: RN05, RN06 (revisada) e RN21. */
 class LoteTest {
 
     private static final LocalDateTime AGORA = LocalDateTime.of(2026, 11, 12, 8, 0);

@@ -29,7 +29,6 @@ export type NovoMovimento = {
 
 export const listarInsumos = (token: string) => chamar<Insumo[]>('/insumos', { token })
 
-// so o gestor consegue ver. os outros perfis recebem 403
 export const listarAlertasEstoque = (token: string) => chamar<Insumo[]>('/insumos/alertas', { token })
 
 export const cadastrarInsumo = (token: string, novo: NovoInsumo) =>

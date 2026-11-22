@@ -1,4 +1,3 @@
-// tipos e rotulos das telas de estoque e alerta. mesma regra do tipos.ts: enum chega em MAIUSCULO e fica assim
 
 export type TipoMovimentoEstoque = 'ENTRADA' | 'SAIDA'
 export type OrigemMovimento = 'COMPRA' | 'ALIMENTACAO' | 'VACINACAO' | 'TRATAMENTO' | 'USO_GERAL'

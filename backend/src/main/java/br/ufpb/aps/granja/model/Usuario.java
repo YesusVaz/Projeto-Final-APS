@@ -2,7 +2,6 @@ package br.ufpb.aps.granja.model;
 
 import java.util.Objects;
 
-/** Usuario do sistema. RN02: inativo nao faz nada. A senha fica so como hash. */
 public class Usuario {
 
     private final Long id;
@@ -22,7 +21,6 @@ public class Usuario {
         this.perfil = Objects.requireNonNull(perfil, "perfil");
     }
 
-    /** Troca nome, e-mail e perfil. O login nunca muda (RN01). */
     public void atualizarDados(String nome, String email, Perfil perfil) {
         this.nome = Objects.requireNonNull(nome, "nome");
         this.email = Objects.requireNonNull(email, "email");
@@ -37,7 +35,6 @@ public class Usuario {
         ativo = false;
     }
 
-    /** Volta a poder entrar. O historico nunca saiu do lugar (RN02). */
     public void ativar() {
         ativo = true;
     }

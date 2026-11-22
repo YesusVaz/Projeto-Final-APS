@@ -8,10 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Cuida do ritual de JDBC dos repositorios: prepara o comando, liga os parametros, fecha tudo
- * e converte SQLException em ErroDePersistencia. O texto de {@code operacao} entra na mensagem de erro.
- */
 final class Jdbc {
 
     @FunctionalInterface
@@ -25,7 +21,6 @@ final class Jdbc {
         this.banco = banco;
     }
 
-    /** INSERT/UPDATE/DELETE. Devolve as linhas afetadas. */
     int executar(String operacao, String sql, Object... parametros) {
         try (PreparedStatement ps = banco.conexao().prepareStatement(sql)) {
             ligar(ps, parametros);
@@ -35,7 +30,6 @@ final class Jdbc {
         }
     }
 
-    /** INSERT que devolve o id gerado. */
     long inserir(String operacao, String sql, Object... parametros) {
         try (PreparedStatement ps = banco.conexao().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ligar(ps, parametros);
@@ -75,7 +69,6 @@ final class Jdbc {
         }
     }
 
-    /** SELECT COUNT(*) e afins. */
     long contar(String operacao, String sql, Object... parametros) {
         return buscar(operacao, sql, rs -> rs.getLong(1), parametros).orElse(0L);
     }

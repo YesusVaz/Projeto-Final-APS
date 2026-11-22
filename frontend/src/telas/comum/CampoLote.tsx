@@ -12,7 +12,6 @@ type CampoLoteProps = {
   dica?: string
 }
 
-// escolha de lote nos formularios de registro. o valor e o id em texto, "" = nenhum
 export function CampoLote({ lotes, valor, onMudar, erro, rotulo = 'Lote', dica }: CampoLoteProps) {
   return (
     <Campo rotulo={rotulo} erro={erro} dica={dica}>

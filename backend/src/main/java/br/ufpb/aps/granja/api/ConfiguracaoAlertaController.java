@@ -11,7 +11,6 @@ import java.util.List;
 import static br.ufpb.aps.granja.api.CorpoJson.enumeracao;
 import static br.ufpb.aps.granja.api.CorpoJson.real;
 
-/** Configuracao dos limites do alerta de mortalidade. */
 final class ConfiguracaoAlertaController implements Controller {
 
     private final ConfiguracaoAlertaService configuracao;

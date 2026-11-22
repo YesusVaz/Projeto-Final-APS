@@ -1,7 +1,5 @@
 import type { Perfil } from '../api/http'
 
-// espelha o Perfil.java do backend. serve so pra esconder botao e menu: quem decide mesmo e o
-// backend, que responde 403 se alguem tentar sem permissao
 export type Acao =
   | 'cadastrarLote'
   | 'encerrarLote'

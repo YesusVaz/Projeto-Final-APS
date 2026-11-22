@@ -23,7 +23,6 @@ import {
 import { Carregavel } from '../comum/Carregavel'
 import { NIVEL_SELO, nivelPorLote, porcentagemSaldo, TOM_PROGRESSO } from '../comum/lotes'
 
-// no celular os titulos de secao sao pequenos (.sec do desenho); no desktop viram h2 de 18px
 const TITULO_SECAO = 'md:text-lg md:tracking-[-0.015em] md:text-ink'
 const LINK_SECAO = 'rounded text-[13.5px] font-medium text-accent hover:underline hover:underline-offset-4'
 
@@ -32,21 +31,18 @@ function dataExtensa() {
   return texto.charAt(0).toUpperCase() + texto.slice(1)
 }
 
-// numero do resumo: se a busca falhou, mostra traco em vez de inventar zero
 function valorDe<T>(carga: Carga<T>, extrair: (dados: T) => number): number | string {
   return carga.situacao === 'pronto' ? extrair(carga.dados) : '—'
 }
 
 export function Inicio() {
   const { perfil } = useLogado()
-  // cada busca e independente e comeca junto com as outras. se uma falhar, so o bloco dela cai
   const lotes = useCarregar(listarLotes)
   const alertas = useCarregar(listarAlertasMortalidade)
   const insumos = useCarregar(listarInsumos)
 
   const ativos = lotes.carga.situacao === 'pronto' ? lotes.carga.dados.filter((l) => l.status === 'ATIVO') : []
   const abaixoDoMinimo = insumos.carga.situacao === 'pronto' ? insumos.carga.dados.filter((i) => i.abaixoDoMinimo) : []
-  // no celular os dois registros mais usados viram cartoes grandes, ao alcance do polegar
   const atalhos = registrosDoPerfil(perfil).filter((r) => r.caminho.includes('mortalidade') || r.caminho.includes('alimentacao'))
   const niveis = nivelPorLote(alertas.carga.situacao === 'pronto' ? alertas.carga.dados : [])
 
@@ -146,7 +142,6 @@ type BlocoAtencaoProps = {
   pendencias: number
 }
 
-// mortalidade e estoque juntos. se um dos dois falhar, o outro continua aparecendo
 function BlocoAtencao({ alertas, insumos, pendencias }: BlocoAtencaoProps) {
   const carregando = alertas.carga.situacao === 'carregando' || insumos.carga.situacao === 'carregando'
   if (carregando) return <EsqueletoLista linhas={3} />

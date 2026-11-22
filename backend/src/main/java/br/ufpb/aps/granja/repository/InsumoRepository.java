@@ -8,7 +8,6 @@ import br.ufpb.aps.granja.model.Quantidade;
 import java.util.List;
 import java.util.Optional;
 
-/** Contrato de persistencia dos insumos e do extrato. */
 public interface InsumoRepository {
 
     Insumo inserir(String nome, CategoriaInsumo categoria, String unidade, Quantidade nivelMinimo);
@@ -17,7 +16,6 @@ public interface InsumoRepository {
 
     List<Insumo> listar();
 
-    /** Grava saldo e se o insumo ta ativo. */
     void atualizar(Insumo insumo);
 
     void registrarMovimento(MovimentoEstoque movimento);

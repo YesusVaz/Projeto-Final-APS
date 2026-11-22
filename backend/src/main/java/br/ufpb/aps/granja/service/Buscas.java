@@ -6,7 +6,6 @@ import br.ufpb.aps.granja.model.excecao.NaoEncontradoException;
 import br.ufpb.aps.granja.repository.InsumoRepository;
 import br.ufpb.aps.granja.repository.LoteRepository;
 
-/** Busca por id que vira NaoEncontradoException (404) quando nao acha. Usada por todos os servicos. */
 final class Buscas {
 
     private Buscas() {

@@ -53,7 +53,6 @@ public final class SqliteUsuarioRepository implements UsuarioRepository {
         return buscarUm("email = ?", email);
     }
 
-    // a condicao vem so do codigo, nunca do usuario. o valor entra como parametro
     private Optional<Usuario> buscarUm(String condicao, String valor) {
         return jdbc.buscar("ler o usuário", "SELECT " + COLUNAS + " FROM usuario WHERE " + condicao,
                 SqliteUsuarioRepository::mapear, valor);

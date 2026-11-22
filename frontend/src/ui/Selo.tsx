@@ -3,7 +3,6 @@ import { cn } from './cn'
 
 export type NivelSelo = 'normal' | 'atencao' | 'critico' | 'info' | 'neutro'
 
-// cada nivel tem cor E forma: circulo, triangulo, quadrado. daltonico e foto preta e branca entendem igual
 const NIVEIS: Record<NivelSelo, { cor: string; forma: string }> = {
   normal: { cor: 'bg-ok-bg text-ok', forma: 'size-[7px] rounded-full' },
   atencao: { cor: 'bg-atencao-bg text-atencao', forma: 'h-2 w-[9px] [clip-path:polygon(50%_0,100%_100%,0_100%)]' },

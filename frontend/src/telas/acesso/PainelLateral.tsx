@@ -4,7 +4,6 @@ import { cn, Marca, propsItem } from '../../ui'
 const COR_ENTRAR = '#0b0b0b'
 const COR_CADASTRO = '#1f3bff'
 
-// alturas das barrinhas decorativas. a azul e a "do dia"
 const BARRAS = [60, 96, 78, 132, 110, 168, 140]
 
 const PASSOS = [
@@ -19,7 +18,6 @@ const troca = {
   exit: { opacity: 0, y: -8, transition: { duration: 0.12, ease: 'easeIn' } },
 } as const
 
-// card lateral das telas de acesso. a cor e o conteudo mudam junto com a aba
 export function PainelLateral({ cadastro }: { cadastro: boolean }) {
   return (
     <motion.aside

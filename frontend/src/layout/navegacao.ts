@@ -9,7 +9,6 @@ type ItemNavegacao = {
   rotulo: string
   icone: NomeIcone
   caminho: string
-  // sem acao, todo perfil logado ve
   acao?: Acao
 }
 
@@ -24,8 +23,6 @@ export function itensDoPerfil(perfil: Perfil): ItemNavegacao[] {
   return ITENS.filter((i) => !i.acao || permite(perfil, i.acao))
 }
 
-// qual item acende na navbar pra cada rota. telas sem item proprio acendem o Inicio, que e de onde elas saem
-// tela da conta: Configuracoes. o destaque da navbar circula o avatar
 const TELAS_DA_CONTA = ['/configuracao']
 
 export function idAtivo(caminho: string): IdNav | 'conta' {
@@ -36,7 +33,6 @@ export function idAtivo(caminho: string): IdNav | 'conta' {
 
 type Atalho = { rotulo: string; descricao: string; icone: NomeIcone; caminho: string; acao: Acao }
 
-// o que a pessoa faz no dia a dia. os dois primeiros viram os cartoes grandes do Inicio no celular
 export const REGISTROS: Atalho[] = [
   { rotulo: 'Registrar mortalidade', descricao: 'Aves perdidas no lote', icone: 'baixa', caminho: '/lotes?mortalidade=1', acao: 'registrarMortalidade' },
   { rotulo: 'Registrar alimentação', descricao: 'Ração usada no lote', icone: 'racao', caminho: '/lotes?alimentacao=1', acao: 'registrarAlimentacao' },

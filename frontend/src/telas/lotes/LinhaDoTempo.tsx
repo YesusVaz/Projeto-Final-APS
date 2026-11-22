@@ -4,13 +4,10 @@ import type { MovimentoLote } from '../../api/lotes'
 import { ROTULO_TIPO_MOVIMENTO } from '../../api/tipos'
 import { propsItem } from '../../ui'
 
-// mais recente primeiro
 function ordenar(itens: MovimentoLote[]): MovimentoLote[] {
   return [...itens].sort((a, b) => b.dataHora.localeCompare(a.dataHora))
 }
 
-// linha do tempo do desenho: fio fino na esquerda e uma bolinha em cada movimento do lote
-// (entrada, mortalidade, baixa). o historico e so de acrescimo, nunca se edita
 export function LinhaDoTempo({ itens }: { itens: MovimentoLote[] }) {
   return (
     <ol className="relative ml-1 border-l border-[#d9d8d2] pl-7">

@@ -9,7 +9,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-/** Contrato de persistencia dos lotes e do historico. O servico so conhece essa interface. */
 public interface LoteRepository {
 
     Lote inserir(String codigo, Especie especie, Quantidade quantidadeInicial, LocalDate dataAlojamento,
@@ -25,6 +24,5 @@ public interface LoteRepository {
 
     void atualizar(Lote lote);
 
-    /** Quantos lotes ja tem codigo desse ano. Base do sequencial LOT-AAAA-NNN (RN04). */
     int contarPorAno(int ano);
 }

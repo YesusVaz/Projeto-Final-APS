@@ -2,13 +2,11 @@ package br.ufpb.aps.granja;
 
 import br.ufpb.aps.granja.model.Perfil;
 
-/** Usuarios de demo criados na primeira subida. Senhas vem de variaveis de ambiente. */
 final class UsuariosDeDemonstracao {
 
     private UsuariosDeDemonstracao() {
     }
 
-    /** Cria 3 usuarios se o banco estiver vazio. */
     static void semear(Composicao.Aplicacao app) {
         if (app.usuariosRepositorio().contar() > 0) {
             return;

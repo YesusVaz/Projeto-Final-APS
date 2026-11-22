@@ -7,12 +7,9 @@ type NavInferiorProps<T extends string> = {
   itens: ItemInferior<T>[]
   ativo: T
   onMudar: (id: T) => void
-  // botao azul do meio. no celular e por onde se registra mortalidade, alimentacao...
   acao: { rotulo: string; onClick: () => void }
 }
 
-// navbar do celular: pilula flutuante embaixo, ao alcance do polegar.
-// so o item ativo mostra o nome. a acao fica no meio dos itens
 export function NavInferior<T extends string>({ itens, ativo, onMudar, acao }: NavInferiorProps<T>) {
   const meio = Math.ceil(itens.length / 2)
 

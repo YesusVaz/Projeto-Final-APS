@@ -4,10 +4,6 @@ import br.ufpb.aps.granja.model.excecao.InsumoInativoException;
 
 import java.util.Objects;
 
-/**
- * Insumo de estoque (racao, vacina, medicamento, material).
- * RN07: saldo nunca negativo. RN19: insumo inativo nao recebe movimento.
- */
 public class Insumo {
 
     private final Long id;
@@ -26,7 +22,6 @@ public class Insumo {
         this.nivelMinimo = Objects.requireNonNull(nivelMinimo, "nivelMinimo");
     }
 
-    /** Monta o insumo a partir do banco. */
     public static Insumo reconstituir(Long id, String nome, CategoriaInsumo categoria, String unidade,
                                       Quantidade nivelMinimo, Quantidade saldo, boolean ativo) {
         Insumo insumo = new Insumo(id, nome, categoria, unidade, nivelMinimo);
@@ -44,7 +39,6 @@ public class Insumo {
                 : saldo.menos(movimento.quantidade());
     }
 
-    /** UC09: alerta quando o saldo chega no minimo ou fica abaixo dele. */
     public boolean abaixoDoMinimo() {
         return saldo.compareTo(nivelMinimo) <= 0;
     }

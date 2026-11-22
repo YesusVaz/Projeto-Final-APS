@@ -9,11 +9,9 @@ type DialogoProps = {
   titulo: string
   descricao?: string
   children?: ReactNode
-  // botoes de decisao, alinhados a direita
   rodape: ReactNode
 }
 
-// confirmacao curta no meio da tela (inativar usuario, encerrar lote...)
 export function Dialogo({ aberto, onFechar, titulo, descricao, children, rodape }: DialogoProps) {
   const idTitulo = useId()
   const dialogo = useDialogo(aberto, onFechar)

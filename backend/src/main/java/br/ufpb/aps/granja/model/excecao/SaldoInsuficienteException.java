@@ -1,6 +1,5 @@
 package br.ufpb.aps.granja.model.excecao;
 
-/** RN06 (revisada) e RN07: saldo nunca fica negativo. */
 public class SaldoInsuficienteException extends RegraDeNegocioException {
     private final int disponivel;
 

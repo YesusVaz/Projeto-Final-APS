@@ -1,6 +1,5 @@
 package br.ufpb.aps.granja.policy;
 
-/** Par de limites em percentual: bateu o de atencao vira ATENCAO, bateu o critico vira CRITICO. */
 record LimitesDeAlerta(double atencao, double critico) {
     LimitesDeAlerta {
         if (atencao < 0 || critico < atencao) {

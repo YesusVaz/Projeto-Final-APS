@@ -6,7 +6,6 @@ import br.ufpb.aps.granja.persistencia.Banco;
 
 import java.time.LocalDateTime;
 
-/** Sistema novo pros testes: banco em memoria e um usuario de cada perfil. */
 public final class Cenario implements AutoCloseable {
 
     public static final LocalDateTime AGORA = LocalDateTime.of(2026, 11, 17, 9, 0);

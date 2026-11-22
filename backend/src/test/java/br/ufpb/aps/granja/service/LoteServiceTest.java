@@ -53,7 +53,6 @@ class LoteServiceTest {
 
         lotes.registrarMortalidade(c.funcionario, lote.id(), 3, "doença", codigo("M-1"), AGORA);
 
-        // o cadastro do lote tambem entra no log, entao procura a linha da mortalidade
         List<AuditoriaRepository.Entrada> mortes = c.app.auditoria().listar().stream()
                 .filter(e -> e.categoria().equals("MORTALIDADE"))
                 .toList();
@@ -70,7 +69,6 @@ class LoteServiceTest {
         return new CodigoLancamento(valor);
     }
 
-    /** Embrulha o repositorio de lotes e falha ao gravar o movimento, depois do lote ja inserido. */
     private static LoteRepository falharEmRegistrarMovimento(LoteRepository original) {
         return (LoteRepository) Proxy.newProxyInstance(
                 LoteRepository.class.getClassLoader(),

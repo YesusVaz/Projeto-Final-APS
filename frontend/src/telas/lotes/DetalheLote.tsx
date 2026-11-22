@@ -14,7 +14,6 @@ import { PainelEntradaAves } from './PainelEntradaAves'
 
 type Aberto = 'entrada' | 'mortalidade' | 'baixa' | 'encerrar' | null
 
-// o key faz a tela recomecar do zero quando a pessoa troca de lote
 export function DetalheLote() {
   const { id } = useParams()
   return <Conteudo key={id} id={Number(id)} />
@@ -26,7 +25,6 @@ function Conteudo({ id }: { id: number }) {
   const alertas = useCarregar(listarAlertasMortalidade)
 
   const [aberto, setAberto] = useState<Aberto>(null)
-  // cada abertura monta o dialogo de novo: campos limpos e um codigoLancamento novo
   const [abertura, setAbertura] = useState(0)
 
   function abrir(qual: Exclude<Aberto, null>) {
@@ -62,10 +60,8 @@ function Conteudo({ id }: { id: number }) {
   const podeMortalidade = ativo && permite(perfil, 'registrarMortalidade')
   const podeBaixa = ativo && permite(perfil, 'registrarBaixa')
   const podeEntrada = ativo && permite(perfil, 'registrarEntradaAnimais')
-  // tudo que ja entrou no lote: a entrada do cadastro mais as que vieram depois
   const entrado = dados.historico.filter((m) => m.tipo.startsWith('ENTRADA')).reduce((soma, m) => soma + m.quantidade, 0) || dados.quantidadeInicial
   const podeEncerrar = ativo && permite(perfil, 'encerrarLote')
-  // a situacao do lote ativo e o nivel da mortalidade, como na lista de lotes
   const nivel = nivelPorLote(alertas.carga.situacao === 'pronto' ? alertas.carga.dados : []).get(dados.id) ?? 'NORMAL'
 
   const propsDialogo = { lote: dados, onFechar: () => setAberto(null), onConcluir: atualizar }

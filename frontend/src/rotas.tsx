@@ -11,14 +11,12 @@ import { DetalheLote } from './telas/lotes/DetalheLote'
 import { Lotes } from './telas/lotes/Lotes'
 import { NaoEncontrada } from './telas/NaoEncontrada'
 
-// mortalidade e alimentacao viraram paineis sobre a lista de lotes. o endereco antigo continua valendo
 function ParaPainelDeLotes({ painel }: { painel: 'mortalidade' | 'alimentacao' }) {
   const [params] = useSearchParams()
   const lote = params.get('lote')
   return <Navigate to={`/lotes?${painel}=1${lote ? `&lote=${lote}` : ''}`} replace />
 }
 
-// escopo minimo (branch entrega-minima): login, lotes, mortalidade, alimentacao, estoque, alertas e limites
 export function Rotas() {
   return (
     <Routes>

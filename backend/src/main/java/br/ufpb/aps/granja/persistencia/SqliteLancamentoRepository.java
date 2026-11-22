@@ -14,10 +14,6 @@ public final class SqliteLancamentoRepository implements LancamentoRepository {
         this.jdbc = new Jdbc(banco);
     }
 
-    /**
-     * RN22 pela chave primaria: o INSERT OR IGNORE nao grava nada se o codigo ja existe,
-     * a linha afetada da zero. Assim quem barra e o banco, nao so o codigo Java.
-     */
     @Override
     public void registrar(CodigoLancamento codigo, LocalDateTime dataHora) {
         int gravadas = jdbc.executar("registrar o lançamento",

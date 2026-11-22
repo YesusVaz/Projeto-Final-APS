@@ -24,37 +24,25 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
-/**
- * Login, sessao e cadastro de usuario. RN02 (inativo nao entra), RN03 (5 erros travam 15 min),
- * RNF09 (senha so como hash bcrypt) e RN25 (so o gestor escolhe perfil e status).
- * A sessao e um token aleatorio guardado em memoria, com validade. As tentativas erradas tambem ficam
- * em memoria: reiniciar o servidor zera as duas coisas.
- */
 public final class AutenticacaoService {
 
-    /** Custo do bcrypt. A RNF09 pede 10 ou mais. */
     private static final int CUSTO_BCRYPT = 10;
     private static final int MIN_CARACTERES_SENHA = 6;
-    /** O bcrypt so le os primeiros 72 bytes. Passar disso cortaria a senha sem avisar. */
     private static final int MAX_BYTES_SENHA = 72;
     private static final int MAX_CARACTERES_NOME = 100;
     private static final int MAX_CARACTERES_EMAIL = 254;
     private static final Pattern LOGIN_VALIDO = Pattern.compile("[A-Za-z0-9._-]{3,30}");
     private static final Pattern EMAIL_VALIDO = Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
     private static final Duration VALIDADE_SESSAO = Duration.ofHours(8);
-    /** RN03. */
     private static final int MAX_TENTATIVAS = 5;
     private static final Duration TEMPO_BLOQUEIO = Duration.ofMinutes(15);
-    /** Quem se cadastra sozinho entra como funcionario, que e o perfil de menos poder. */
 
-    /** O que o login devolve: o token pras proximas chamadas e o usuario logado. */
     public record SessaoAberta(String token, Usuario usuario) {
     }
 
     private record Sessao(String login, Instant expiraEm) {
     }
 
-    /** Erros seguidos de um login e, se travou, ate quando. */
     private record Tentativas(int erros, Instant bloqueadoAte) {
     }
 
@@ -83,11 +71,6 @@ public final class AutenticacaoService {
         this.relogio = relogio;
     }
 
-    /**
-     * Confere login e senha. Login inexistente, senha errada e usuario inativo dao a mesma resposta.
-     * RN03: no quinto erro seguido o login trava por 15 minutos, e enquanto estiver travado nem a senha
-     * certa entra. Acertar zera a contagem.
-     */
     public Usuario autenticar(String login, String senha) {
         String chave = chaveDe(login);
         Instant agora = Instant.now(relogio);
@@ -101,7 +84,6 @@ public final class AutenticacaoService {
         return usuario;
     }
 
-    /** Login: confere a credencial e abre uma sessao com token. */
     public SessaoAberta entrar(String login, String senha) {
         Usuario usuario = autenticar(login, senha);
         String token = novoToken();
@@ -109,7 +91,6 @@ public final class AutenticacaoService {
         return new SessaoAberta(token, usuario);
     }
 
-    /** Devolve o dono do token. Token desconhecido, vencido ou de usuario inativo vira 401. */
     public Usuario usuarioDoToken(String token) {
         if (token == null) {
             throw new AutenticacaoException();
@@ -124,21 +105,18 @@ public final class AutenticacaoService {
         }
         Usuario usuario = usuarios.buscarPorLogin(sessao.login()).orElseThrow(AutenticacaoException::new);
         if (!usuario.ativo()) {
-            // RN02: quem foi inativado no meio da sessao perde o acesso na hora
             sessoes.remove(token);
             throw new AutenticacaoException();
         }
         return usuario;
     }
 
-    /** Logout: o token deixa de valer. */
     public void sair(String token) {
         if (token != null) {
             sessoes.remove(token);
         }
     }
 
-    /** Cria usuario na subida do sistema, sem autor. Usado pelo Main e pelos testes. */
     public Usuario cadastrar(String login, String email, String nome, String senha, Perfil perfil) {
         return criar(login, email, nome, senha, perfil, true);
     }
@@ -169,7 +147,6 @@ public final class AutenticacaoService {
         if (agora.isBefore(atual.bloqueadoAte())) {
             throw new ContaBloqueadaException(minutosAte(agora, atual.bloqueadoAte()));
         }
-        // passou o tempo: comeca a contar do zero
         tentativas.remove(chave);
     }
 
@@ -190,13 +167,11 @@ public final class AutenticacaoService {
         return Math.max(1, (segundos + 59) / 60);
     }
 
-    /** Ana e ANA sao a mesma chave aqui, pra trocar maiuscula nao driblar o bloqueio. */
     private static String chaveDe(String login) {
         return login == null ? "" : login.trim().toLowerCase(Locale.ROOT);
     }
 
     private void auditar(String detalhe) {
-        // o relogio e UTC; o log usa a hora local, igual as outras operacoes
         eventos.publicar(new OperacaoRealizada("USUARIO", detalhe,
                 LocalDateTime.ofInstant(Instant.now(relogio), ZoneId.systemDefault())));
     }
@@ -215,7 +190,6 @@ public final class AutenticacaoService {
         return login.trim();
     }
 
-    /** E-mail guardado em minusculo, pra que Ana@x e ana@x nao virem duas contas. */
     static String validarEmail(String email) {
         if (email == null) {
             throw new IllegalArgumentException("O e-mail é obrigatório.");

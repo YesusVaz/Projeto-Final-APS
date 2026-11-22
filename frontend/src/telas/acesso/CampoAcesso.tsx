@@ -3,11 +3,9 @@ import { cn, Icone, type NomeIcone } from '../../ui'
 
 type EntradaAcessoProps = InputHTMLAttributes<HTMLInputElement> & {
   icone: NomeIcone
-  // elemento colado na direita do campo, tipo o olho da senha
   fim?: ReactNode
 }
 
-// campo das telas de acesso: icone na esquerda, altura maior e foco em preto, sem aquele anel azul pesado
 export function EntradaAcesso({ icone, fim, className, ...resto }: EntradaAcessoProps) {
   return (
     <div className="group relative">

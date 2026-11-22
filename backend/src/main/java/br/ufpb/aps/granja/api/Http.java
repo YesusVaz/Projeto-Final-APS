@@ -9,7 +9,6 @@ import br.ufpb.aps.granja.model.excecao.AutenticacaoException;
 import java.io.IOException;
 import java.io.OutputStream;
 
-/** Leitura e escrita HTTP/JSON da API: corpo da requisicao, resposta e token do cabecalho. */
 final class Http {
 
     private static final ObjectMapper JSON = new ObjectMapper();

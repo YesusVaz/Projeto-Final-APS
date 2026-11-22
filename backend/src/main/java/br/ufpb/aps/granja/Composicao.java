@@ -30,10 +30,6 @@ import br.ufpb.aps.granja.service.LoteService;
 
 import java.util.function.UnaryOperator;
 
-/**
- * Raiz de composicao (ADR-002). Monta repositorios, servicos e ouvintes pelo construtor, sem container.
- * Usada pelo Main e pelos testes. O UnaryOperator deixa embrulhar o repositorio de lotes nos testes de falha.
- */
 public final class Composicao {
 
     public record Aplicacao(Banco banco, LoteService lotes, EstoqueService estoque, AlimentacaoService alimentacao,
@@ -60,7 +56,6 @@ public final class Composicao {
         AlertaRepository alertas = new SqliteAlertaRepository(banco);
         ConfiguracaoAlertaRepository configuracaoRepo = new SqliteConfiguracaoAlertaRepository(banco);
 
-        // Observer: tudo que e auditavel vai pro log, e a mortalidade ainda pode gerar alerta
         BarramentoEventos eventos = new BarramentoEventos();
         eventos.inscrever(EventoAuditavel.class, new AuditoriaListener(auditoria));
         eventos.inscrever(MortalidadeRegistrada.class, new AlertaListener(alertas));

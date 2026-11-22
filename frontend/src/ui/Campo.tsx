@@ -2,7 +2,6 @@ import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttri
 import { cn } from './cn'
 import { Icone } from './Icone'
 
-// o que o Campo entrega pro controle: id do rotulo e ligacao com a mensagem
 export type PropsControle = {
   id: string
   'aria-describedby'?: string
@@ -13,13 +12,11 @@ type CampoProps = {
   rotulo: string
   dica?: string
   erro?: string
-  // botao pequeno na linha do rotulo, tipo "Mostrar" da senha
   acao?: ReactNode
   className?: string
   children: (controle: PropsControle) => ReactNode
 }
 
-// rotulo + controle + mensagem. uso: <Campo rotulo="Usuario">{(c) => <Entrada {...c} />}</Campo>
 export function Campo({ rotulo, dica, erro, acao, className, children }: CampoProps) {
   const id = useId()
   const idMensagem = `${id}-msg`
@@ -58,7 +55,6 @@ const CLASSE_CONTROLE =
   'block w-full rounded-xl border border-line-input bg-surface text-[15px] outline-none transition placeholder:text-ink-4 hover:border-line-hover focus:border-accent focus:ring-4 focus:ring-accent/12 aria-[invalid=true]:border-perigo disabled:bg-hover disabled:text-ink-3'
 
 type EntradaProps = InputHTMLAttributes<HTMLInputElement> & {
-  // numeros e codigos ficam na fonte mono, alinhados
   mono?: boolean
 }
 
@@ -77,12 +73,10 @@ type ContadorProps = {
   onMudar: (valor: number) => void
   minimo?: number
   passo?: number
-  // texto lido pelo leitor de tela nos botoes
   rotuloMenos: string
   rotuloMais: string
 } & PropsControle
 
-// campo de quantidade grande, com - e +, pensado pra usar com o polegar no celular
 export function Contador({ valor, onMudar, minimo = 0, passo = 1, rotuloMenos, rotuloMais, ...controle }: ContadorProps) {
   const botao =
     'flex h-14 items-center justify-center rounded-2xl border border-line-input bg-surface transition duration-150 hover:bg-hover active:scale-[0.94] disabled:opacity-45'

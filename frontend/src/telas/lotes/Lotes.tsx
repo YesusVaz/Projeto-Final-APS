@@ -36,7 +36,6 @@ import { PaineisRegistro } from './PaineisRegistro'
 
 type Filtro = 'todos' | 'ativos' | 'encerrados'
 
-// situacao do lote: ativo mostra o nivel da mortalidade (normal, atencao, critico). encerrado fica neutro
 function SeloStatus({ lote, nivel }: { lote: Lote; nivel: NivelAlerta }) {
   if (lote.status !== 'ATIVO') return <Selo nivel="neutro">{ROTULO_STATUS_LOTE[lote.status]}</Selo>
   return <Selo nivel={NIVEL_SELO[nivel]}>{ROTULO_NIVEL[nivel]}</Selo>
@@ -46,7 +45,6 @@ export function Lotes() {
   const { perfil } = useLogado()
   const { carga, recarregar } = useCarregar(listarLotes)
   const alertas = useCarregar(listarAlertasMortalidade)
-  // o painel de novo lote abre por ?novo=1, assim a lista nao recarrega e o menu Registrar aponta pra ca
   const [params, setParams] = useSearchParams()
   const [filtro, setFiltro] = useState<Filtro>('todos')
   const [busca, setBusca] = useState('')
@@ -169,7 +167,6 @@ export function Lotes() {
   )
 }
 
-// desktop: tabela. no celular ela some e entra a lista de linhas
 type PropsLista = { lotes: Lote[]; niveis: Map<number, NivelAlerta> }
 
 function TabelaLotes({ lotes, niveis }: PropsLista) {

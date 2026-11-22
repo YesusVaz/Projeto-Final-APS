@@ -1,7 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- POM agregador. Roda "mvn test" da raiz.
-     O front-end (frontend/) ficou fora do build Maven de proposito:
-     os testes do backend rodam em qualquer maquina que tenha so o JDK. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">

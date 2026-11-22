@@ -52,12 +52,6 @@ class ApiGranjaTest {
         assertEquals(403, resposta.statusCode());
     }
 
-    // sessao: login, token e logout
-
-    // cadastro de usuario: so gestor logado
-
-    // cadastro publico: sem token, e sempre funcionario ativo
-
     private HttpResponse<String> cadastrarLote(String codigoLancamento, int quantidadeInicial) throws Exception {
         return enviar("POST", "/lotes", "tecnico", "senha-tecnico",
                 "{\"codigoLancamento\":\"" + codigoLancamento + "\",\"especie\":\"FRANGO_CORTE\",\"quantidadeInicial\":"
@@ -81,7 +75,6 @@ class ApiGranjaTest {
         return JSON.writeValueAsString(Map.of("login", login, "email", email, "nome", "Usuário " + login, "senha", senha));
     }
 
-    /** Faz login antes de chamar a rota. Se o login falhar, devolve a propria resposta do login. */
     private HttpResponse<String> enviar(String metodo, String caminho, String usuario, String senha, String corpo)
             throws Exception {
         String token = null;

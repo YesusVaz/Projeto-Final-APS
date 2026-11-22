@@ -11,7 +11,6 @@ import { TransicaoOvo, type FaseOvo } from './TransicaoOvo'
 
 type EstadoLocal = { aviso?: string; de?: string } | null
 
-// o ovo precisa aparecer por um tempo minimo, senao pisca quando a API responde rapido
 const MS_MINIMO_CARREGANDO = 700
 
 const esperar = (ms: number) => new Promise<void>((resolver) => setTimeout(resolver, ms))
@@ -26,7 +25,6 @@ export function Entrar() {
   const [verSenha, setVerSenha] = useState(false)
   const [fase, setFase] = useState<FaseOvo | null>(null)
   const [erro, setErro] = useState('')
-  // a sessao so e gravada quando o ovo termina de abrir. antes disso a tela de acesso continua de pe
   const nova = useRef<Sessao | null>(null)
   const destino = estado?.de ?? '/'
 

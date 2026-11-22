@@ -8,7 +8,6 @@ type MarcadorProps = {
   desativado?: boolean
 }
 
-// liga e desliga na hora (usuario ativo, aviso por e-mail)
 export function Interruptor({ marcado, onMudar, rotulo, desativado }: MarcadorProps) {
   return (
     <button
@@ -30,7 +29,6 @@ export function Interruptor({ marcado, onMudar, rotulo, desativado }: MarcadorPr
   )
 }
 
-// caixa de marcar. o texto ao lado (rotulo) tambem clica
 export function Caixa({ marcado, onMudar, rotulo, desativado }: MarcadorProps) {
   return (
     <label className={cn('inline-flex items-center gap-3', desativado && 'opacity-45')}>

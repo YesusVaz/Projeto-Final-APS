@@ -12,22 +12,17 @@ type Props = {
   aberto: boolean
   onFechar: () => void
   insumos: Insumo[]
-  // insumo que ja vem escolhido (link "Dar entrada" da lista e dos alertas)
   insumoInicial: string
   onConcluir: () => void
 }
 
-// a origem segue o tipo: compra entra, uso geral sai. alimentacao, vacinacao e tratamento
-// baixam o estoque sozinhos nas telas deles, entao nao aparecem aqui pra nao contar duas vezes
 const ORIGEM: Record<TipoMovimentoEstoque, OrigemMovimento> = { ENTRADA: 'COMPRA', SAIDA: 'USO_GERAL' }
 
-// painel lateral sobre a lista de estoque, como no desenho
 export function PainelEntrada({ aberto, onFechar, insumos, insumoInicial, onConcluir }: Props) {
   const { token } = useLogado()
   const avisar = useToast()
   const { enviando, erro, enviar } = useEnvio()
   const formulario = useRef<HTMLFormElement>(null)
-  // chave de idempotencia: so troca depois de sucesso
   const codigo = useRef(novoCodigoLancamento())
 
   const ativos = insumos.filter((i) => i.ativo)

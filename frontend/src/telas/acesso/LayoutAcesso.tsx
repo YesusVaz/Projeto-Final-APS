@@ -3,7 +3,6 @@ import { useOutlet } from 'react-router'
 import { Marca } from '../../ui'
 import { PainelLateral } from './PainelLateral'
 
-// moldura da tela publica. no escopo minimo so existe o login (o cadastro de usuarios nao faz parte)
 export function LayoutAcesso() {
   const outlet = useOutlet()
 

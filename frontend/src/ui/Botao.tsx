@@ -10,7 +10,6 @@ type BotaoProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & {
   type?: 'button' | 'submit'
 }
 
-// botao so com icone (tamanho="icone") precisa de aria-label
 export function Botao({
   variante = 'primario',
   tamanho = 'md',

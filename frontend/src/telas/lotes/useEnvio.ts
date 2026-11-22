@@ -2,8 +2,6 @@ import { useRef, useState } from 'react'
 import { ErroApi } from '../../api/http'
 import { useSessao } from '../../sessao/sessaoContexto'
 
-// envio de formulario dentro de dialogo. a ref barra o duplo clique na hora (o estado so
-// atualiza no proximo render) e o estado desabilita o botao e troca o texto
 export function useEnvio() {
   const { aoErro } = useSessao()
   const [enviando, setEnviando] = useState(false)

@@ -14,18 +14,15 @@ type Props = {
   aberto: boolean
   onFechar: () => void
   lotes: Lote[]
-  // lote que ja vem escolhido (link do detalhe e dos alertas)
   loteInicial: string
   onConcluir: () => void
 }
 
-// painel lateral sobre a lista de lotes: conta as aves mortas, e o saldo e o alerta voltam no aviso
 export function PainelMortalidade({ aberto, onFechar, lotes, loteInicial, onConcluir }: Props) {
   const { token } = useLogado()
   const avisar = useToast()
   const { enviando, erro, enviar } = useEnvio()
   const formulario = useRef<HTMLFormElement>(null)
-  // chave de idempotencia: so troca depois de gravar
   const codigo = useRef(novoCodigoLancamento())
 
   const [escolhido, setEscolhido] = useState<string | null>(null)

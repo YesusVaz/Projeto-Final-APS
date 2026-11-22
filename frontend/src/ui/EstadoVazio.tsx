@@ -5,7 +5,6 @@ import { Icone, type NomeIcone } from './Icone'
 type EstadoVazioProps = {
   icone?: NomeIcone
   titulo: string
-  // diz o que fazer em seguida, nao so que esta vazio
   texto?: string
   acao?: ReactNode
   className?: string

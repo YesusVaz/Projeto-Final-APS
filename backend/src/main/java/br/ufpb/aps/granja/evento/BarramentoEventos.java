@@ -3,10 +3,6 @@ package br.ufpb.aps.granja.evento;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/**
- * Observer (GoF). O barramento guarda as inscricoes e entrega cada evento pra quem assinou aquele tipo.
- * Os servicos publicam depois do commit. Assim um ouvinte nunca ve operacao desfeita.
- */
 public final class BarramentoEventos {
 
     private final List<Assinatura<?>> assinaturas = new CopyOnWriteArrayList<>();

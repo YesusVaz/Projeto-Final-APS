@@ -8,10 +8,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.function.Supplier;
 
-/**
- * Conexao SQLite (ADR-001). {@link #memoria()} deixa o banco so na memoria, sem arquivo.
- * So tem uma conexao. A transacao de {@link #executar} vale pra todos os repositorios.
- */
 public final class Banco implements UnidadeDeTrabalho, AutoCloseable {
 
     private static final String[] ESQUEMA = {
@@ -45,7 +41,6 @@ public final class Banco implements UnidadeDeTrabalho, AutoCloseable {
                     + "nivel TEXT NOT NULL, data_hora TEXT NOT NULL)",
             "CREATE TABLE IF NOT EXISTS configuracao_alerta (id INTEGER PRIMARY KEY CHECK (id = 1), "
                     + "criterio TEXT NOT NULL, atencao REAL NOT NULL, critico REAL NOT NULL)",
-            // RN15: o log de auditoria so aceita INSERT. Quem barra e o proprio banco
             "CREATE TRIGGER IF NOT EXISTS auditoria_sem_alteracao BEFORE UPDATE ON auditoria "
                     + "BEGIN SELECT RAISE(ABORT, 'O log de auditoria é imutável (RN15).'); END",
             "CREATE TRIGGER IF NOT EXISTS auditoria_sem_exclusao BEFORE DELETE ON auditoria "

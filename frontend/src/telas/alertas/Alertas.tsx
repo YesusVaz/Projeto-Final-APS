@@ -15,7 +15,6 @@ type Aba = 'mortalidade' | 'estoque'
 
 export function Alertas() {
   const { perfil } = useLogado()
-  // cada perfil ve so as abas que a API deixa abrir (estoque: so o gestor)
   const opcoes: OpcaoAba<Aba>[] = [{ id: 'mortalidade', rotulo: 'Mortalidade' }]
   if (permite(perfil, 'consultarAlertasEstoque')) opcoes.push({ id: 'estoque', rotulo: 'Estoque' })
   const [aba, setAba] = useState<Aba>('mortalidade')

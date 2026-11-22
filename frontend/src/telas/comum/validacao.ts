@@ -1,14 +1,11 @@
-// mesmas regras do backend. o cadastro publico tem as suas copias; aqui ficam as das telas do gestor
 export const LOGIN_VALIDO = /^[A-Za-z0-9._-]{3,30}$/
 export const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-// o bcrypt so le os 72 primeiros bytes da senha. passar disso cortaria a senha sem avisar
 export const MAX_BYTES_SENHA = 72
 
 export function digitos(texto: string): string {
   return texto.replace(/\D/g, '')
 }
 
-// CPF tem 11 digitos e CNPJ 14. a conta dos digitos verificadores quem faz e o backend
 export function documentoPlausivel(texto: string): boolean {
   const n = digitos(texto).length
   return n === 11 || n === 14

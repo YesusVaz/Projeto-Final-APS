@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
-/** Le e valida os campos do JSON de entrada. Campo ruim vira IllegalArgumentException (422). */
 final class CorpoJson {
 
     private CorpoJson() {
@@ -27,7 +26,6 @@ final class CorpoJson {
         return valor.asText().trim();
     }
 
-    /** Senha vem sem trim: espaco no fim faz parte da senha. */
     static String senha(JsonNode corpo) {
         JsonNode valor = campoObrigatorio(corpo, "senha");
         if (!valor.isTextual() || valor.asText().isEmpty()) {
@@ -58,7 +56,6 @@ final class CorpoJson {
         return valor.asInt();
     }
 
-    /** Inteiro que pode faltar. Faltando, vale o padrao. */
     static int inteiroOpcional(JsonNode corpo, String campo, int padrao) {
         return corpo == null || !corpo.hasNonNull(campo) ? padrao : inteiro(corpo, campo);
     }
@@ -97,7 +94,6 @@ final class CorpoJson {
         return data == null ? LocalDate.now() : data;
     }
 
-    /** Data que pode nao existir, tipo a proxima dose da vacina. */
     static LocalDate dataOuNula(JsonNode corpo, String campo) {
         String valor = textoOpcional(corpo, campo);
         if (valor == null) {

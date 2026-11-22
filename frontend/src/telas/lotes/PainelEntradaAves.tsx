@@ -14,7 +14,6 @@ type Props = {
   onConcluir: () => void
 }
 
-// painel lateral pra acrescentar aves a um lote que ja existe
 export function PainelEntradaAves({ lote, aberto, onFechar, onConcluir }: Props) {
   const { token } = useLogado()
   const avisar = useToast()

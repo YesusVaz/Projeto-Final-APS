@@ -3,7 +3,6 @@ import { CLASSE_CONTROLE } from './Campo'
 import { cn } from './cn'
 import { Icone } from './Icone'
 
-// select nativo (abre bem no celular) com a seta desenhada por cima
 export function Selecao({ className, children, ...resto }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <div className="relative">

@@ -4,12 +4,9 @@ import { CabecalhoPagina, classesBotao, Pagina } from '../ui'
 import { useSessao } from './sessaoContexto'
 
 type RotaProtegidaProps = {
-  // sem a lista, qualquer perfil logado entra
   perfis?: Perfil[]
 }
 
-// exige sessao. com `perfis`, exige tambem um deles. sem permissao mostra "Sem acesso" na tela
-// em vez de redirecionar calado
 export function RotaProtegida({ perfis }: RotaProtegidaProps) {
   const { sessao, aviso } = useSessao()
   const local = useLocation()

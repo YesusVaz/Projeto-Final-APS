@@ -14,15 +14,12 @@ type Erros = Partial<Record<'quantidade' | 'data' | 'idade', string>>
 
 const ESPECIES = Object.keys(ROTULO_ESPECIE) as Especie[]
 
-// painel lateral, como no desenho: a lista de lotes continua atras, escurecida.
-// o painel so monta o conteudo quando abre, entao o formulario sempre comeca limpo
 export function PainelNovoLote({ aberto, onFechar }: Props) {
   const { token } = useLogado()
   const navegar = useNavigate()
   const avisar = useToast()
   const { enviando, erro, enviar } = useEnvio()
   const formulario = useRef<HTMLFormElement>(null)
-  // chave de idempotencia: so troca depois de sucesso, entao reenviar nao cria lote em dobro
   const codigoLancamento = useRef(novoCodigoLancamento())
 
   const [especie, setEspecie] = useState<Especie>('FRANGO_CORTE')

@@ -10,7 +10,6 @@ type PropsDialogoLote = {
   lote: LoteDetalhe
   aberto: boolean
   onFechar: () => void
-  // chamado depois de gravar, pra tela buscar os dados de novo
   onConcluir: () => void
 }
 

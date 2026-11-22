@@ -1,5 +1,3 @@
-# Frontend: compila com Node e serve com nginx (que tambem repassa /api pro backend).
-#   docker build -t granja-frontend ./frontend
 FROM node:22-alpine AS build
 WORKDIR /web
 COPY package.json package-lock.json ./

@@ -1,6 +1,5 @@
 export type Perfil = 'gestor' | 'tecnico' | 'funcionario'
 
-// a API manda o perfil em maiusculo (nome do enum do backend). o front trabalha em minusculo
 export function perfilDaApi(valor: string): Perfil {
   return valor.toLowerCase() as Perfil
 }
@@ -9,7 +8,6 @@ export function perfilParaApi(perfil: Perfil): string {
   return perfil.toUpperCase()
 }
 
-// erro que a API devolveu. o status fica guardado pra tela saber o que fazer
 export class ErroApi extends Error {
   readonly status: number
 
@@ -25,7 +23,6 @@ type Opcoes = {
   corpo?: unknown
 }
 
-// baixa um arquivo da API (CSV, backup). o nome vem do cabecalho Content-Disposition
 export async function baixar(caminho: string, token: string): Promise<{ blob: Blob; nome: string }> {
   let resposta: Response
   try {
@@ -41,7 +38,6 @@ export async function baixar(caminho: string, token: string): Promise<{ blob: Bl
   return { blob: await resposta.blob(), nome }
 }
 
-// entrega o arquivo ao navegador, como se a pessoa tivesse clicado num link de download
 export function salvarComo(blob: Blob, nome: string) {
   const endereco = URL.createObjectURL(blob)
   const link = document.createElement('a')
@@ -53,7 +49,6 @@ export function salvarComo(blob: Blob, nome: string) {
   setTimeout(() => URL.revokeObjectURL(endereco), 1000)
 }
 
-// uma chamada so pra API. se o status nao for 2xx, a mensagem do backend vira o texto do erro
 export async function chamar<T>(caminho: string, opcoes: Opcoes = {}): Promise<T> {
   const cabecalhos: Record<string, string> = {}
   if (opcoes.token) {

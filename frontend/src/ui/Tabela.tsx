@@ -1,7 +1,6 @@
 import type { HTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from 'react'
 import { cn } from './cn'
 
-// tabela solta no fundo, so com linhas finas. nada de cartao em volta
 export function Tabela({ className, ...resto }: HTMLAttributes<HTMLTableElement>) {
   return (
     <div className="w-full overflow-x-auto">

@@ -21,7 +21,6 @@ import static br.ufpb.aps.granja.api.CorpoJson.inteiro;
 import static br.ufpb.aps.granja.api.CorpoJson.inteiroOpcional;
 import static br.ufpb.aps.granja.api.CorpoJson.textoOpcional;
 
-/** Lotes (UC04), mortalidade (UC06), baixas e os alertas de mortalidade. */
 final class LoteController implements Controller {
 
     private final LoteService lotes;
@@ -49,7 +48,6 @@ final class LoteController implements Controller {
 
     private Resposta cadastrar(Requisicao r) {
         JsonNode c = r.corpo();
-        // alojamento e idade na chegada sao opcionais: sem eles, chegou hoje com idade zero
         Lote lote = lotes.cadastrar(r.usuario(), codigo(c), enumeracao(Especie.class, c, "especie"),
                 Quantidade.de(inteiro(c, "quantidadeInicial")), dataOpcional(c, "dataAlojamento"),
                 inteiroOpcional(c, "idadeInicialDias", 0), LocalDateTime.now());
@@ -74,7 +72,6 @@ final class LoteController implements Controller {
         return Resposta.criado(MortalidadeDto.de(registro));
     }
 
-    /** Venda, descarte ou transferencia de parte do lote. O motivo usa os mesmos valores do encerramento. */
     private Resposta registrarBaixa(Requisicao r) {
         JsonNode c = r.corpo();
         Lote lote = lotes.registrarBaixa(r.usuario(), r.id(), enumeracao(MotivoEncerramento.class, c, "motivo"),
@@ -82,7 +79,6 @@ final class LoteController implements Controller {
         return Resposta.criado(LoteDto.de(lote));
     }
 
-    /** Acrescenta animais a um lote ativo. */
     private Resposta registrarEntrada(Requisicao r) {
         JsonNode c = r.corpo();
         Lote lote = lotes.registrarEntrada(r.usuario(), r.id(), inteiro(c, "quantidade"),

@@ -3,7 +3,6 @@ package br.ufpb.aps.granja.model;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-/** Linha do extrato do insumo. {@code loteId} e opcional (consumo ligado a um lote). */
 public record MovimentoEstoque(Long id,
                                Long insumoId,
                                TipoMovimentoEstoque tipo,

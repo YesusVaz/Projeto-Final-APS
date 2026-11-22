@@ -1,4 +1,3 @@
-// icones de traco, todos no mesmo grid de 24px. aqui so tem o que o sistema usa
 const CAMINHOS = {
   inicio: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   lotes: 'M12 2l9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 17l9 5 9-5',
@@ -48,7 +47,6 @@ type IconeProps = {
   className?: string
 }
 
-// decorativo por padrao. quando o icone estiver sozinho no botao, o botao leva o aria-label
 export function Icone({ nome, tamanho = 18, className }: IconeProps) {
   return (
     <svg

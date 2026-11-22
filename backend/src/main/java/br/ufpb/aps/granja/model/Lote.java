@@ -9,28 +9,17 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-/**
- * Lote de animais. As regras ficam aqui no dominio, nao na tela nem no Main:
- * <ul>
- *   <li>RN05: lote encerrado nao recebe mais nada;</li>
- *   <li>RN06 (revisada): saldo = soma do historico, nunca negativo;</li>
- *   <li>RN21: encerrar gera a baixa do que sobrou e nao volta atras.</li>
- * </ul>
- */
 public class Lote {
 
     private final Long id;
     private final String codigo;
     private final Especie especie;
     private final Quantidade quantidadeInicial;
-    /** Dia em que os animais chegaram na granja. Base da idade (UC05). */
     private final LocalDate dataAlojamento;
-    /** Idade que os animais ja tinham ao chegar. Pintinho de um dia entra com 1, por exemplo. */
     private final int idadeInicialDias;
     private Quantidade saldo;
     private StatusLote status;
 
-    /** Lote alojado hoje com idade zero. Usado nos testes de dominio. */
     public Lote(Long id, String codigo, Especie especie, Quantidade quantidadeInicial) {
         this(id, codigo, especie, quantidadeInicial, LocalDate.now(), 0);
     }
@@ -53,7 +42,6 @@ public class Lote {
         this.status = StatusLote.ATIVO;
     }
 
-    /** Monta o lote a partir do banco. Os dados ja passaram no cadastro, entao nao valida de novo. */
     public static Lote reconstituir(Long id, String codigo, Especie especie, Quantidade quantidadeInicial,
                                     LocalDate dataAlojamento, int idadeInicialDias,
                                     Quantidade saldo, StatusLote status) {
@@ -63,12 +51,10 @@ public class Lote {
         return lote;
     }
 
-    /** Primeiro movimento do historico. Assim o saldo sempre bate com a soma. */
     public MovimentoLote movimentoInicial(CodigoLancamento codigoLancamento, LocalDateTime agora) {
         return new MovimentoLote(null, id, TipoMovimentoLote.ENTRADA_INICIAL, quantidadeInicial, codigoLancamento, agora, null);
     }
 
-    /** Aplica mortalidade ou baixa no saldo. Falha se o lote ja estiver encerrado ou se o saldo ficar negativo. */
     public void aplicar(MovimentoLote movimento) {
         exigirAtivo();
         if (movimento.tipo() == TipoMovimentoLote.ENTRADA_INICIAL) {
@@ -79,10 +65,6 @@ public class Lote {
                 : saldo.menos(movimento.quantidade());
     }
 
-    /**
-     * Encerra o lote. Se sobrar saldo, gera a baixa do motivo (venda, descarte ou
-     * transferencia) pro historico continuar batendo com o saldo, que vira zero.
-     */
     public Optional<MovimentoLote> encerrar(MotivoEncerramento motivo, CodigoLancamento codigoLancamento, LocalDateTime agora) {
         exigirAtivo();
         Optional<MovimentoLote> baixa = saldo.ehZero()
@@ -94,16 +76,11 @@ public class Lote {
         return baixa;
     }
 
-    /** Invariante RN06 (revisada): o saldo tem que ser igual a soma do historico. */
     public boolean consistenteCom(List<MovimentoLote> historico) {
         int soma = historico.stream().mapToInt(MovimentoLote::efeitoNoSaldo).sum();
         return soma == saldo.valor();
     }
 
-    /**
-     * UC05: idade em dias num dia qualquer = idade na chegada + dias desde o alojamento.
-     * Dia antes do alojamento nao faz sentido, entao recusa.
-     */
     public int idadeEmDias(LocalDate dia) {
         if (dia.isBefore(dataAlojamento)) {
             throw new IllegalArgumentException("A data consultada é anterior ao alojamento do lote.");
@@ -111,7 +88,6 @@ public class Lote {
         return idadeInicialDias + (int) ChronoUnit.DAYS.between(dataAlojamento, dia);
     }
 
-    /** RN05 pra quem registra coisa ligada ao lote sem mexer no saldo (vacina, producao...). */
     public void exigirAtivo() {
         if (!estaAtivo()) {
             throw new LoteEncerradoException(codigo);

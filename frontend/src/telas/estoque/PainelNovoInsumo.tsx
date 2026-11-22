@@ -11,8 +11,6 @@ type Props = { aberto: boolean; onFechar: () => void; onConcluir: () => void }
 const CATEGORIAS = Object.keys(ROTULO_CATEGORIA_INSUMO) as CategoriaInsumo[]
 type Erros = Partial<Record<'nome' | 'unidade' | 'minimo', string>>
 
-// painel lateral pro gestor cadastrar insumo. o painel so monta o conteudo quando abre,
-// entao o formulario sempre comeca limpo
 export function PainelNovoInsumo({ aberto, onFechar, onConcluir }: Props) {
   const { token } = useLogado()
   const avisar = useToast()

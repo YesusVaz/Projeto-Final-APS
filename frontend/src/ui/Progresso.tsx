@@ -12,17 +12,13 @@ const COR: Record<TomProgresso, string> = {
 }
 
 type ProgressoProps = {
-  // 0 a 100
   valor: number
   tom?: TomProgresso
-  // posicao na lista: a barra comeca a crescer um pouco depois da anterior
   indice?: number
   rotulo: string
   className?: string
 }
 
-// nivel de estoque, saldo do lote... a barra cresce da esquerda ate o valor.
-// a largura fica fixa e quem anima e o scaleX, que nao refaz o layout
 export function Progresso({ valor, tom = 'normal', indice = 0, rotulo, className }: ProgressoProps) {
   const limitado = Math.min(100, Math.max(0, valor))
   return (

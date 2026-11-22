@@ -20,7 +20,6 @@ import {
 import { idAtivo, itensDoPerfil, type IdNav } from './navegacao'
 import { RotaAnimada } from './RotaAnimada'
 
-// no celular a barra de baixo comporta 4 itens + o "+". o resto vira link dentro do "+"
 const ITENS_NO_CELULAR: IdNav[] = ['inicio', 'lotes', 'estoque', 'alertas']
 
 function iniciais(nome: string) {
@@ -36,15 +35,12 @@ export function LayoutApp() {
   const [atalhosAbertos, setAtalhosAbertos] = useState(false)
   const [contaAberta, setContaAberta] = useState(false)
 
-  // conta alertas pra mostrar na navbar. busca de novo a cada troca de rota, assim o numero
-  // acompanha o que a pessoa acabou de registrar. se falhar, so some o contador
   const { carga } = useCarregar(listarAlertasMortalidade, pathname)
   const abertos = carga.situacao === 'pronto' ? carga.dados.length : 0
 
   const itens = itensDoPerfil(perfil)
   const ativo = idAtivo(pathname)
 
-  // no desktop o avatar fica dentro da pilula, como no desenho, e abre o menu da conta
   const itensDesktop: ItemNav<IdNav | 'conta'>[] = [
     ...itens.map((i) => ({
       id: i.id,
@@ -91,7 +87,6 @@ export function LayoutApp() {
 
         <div className="relative col-start-2 hidden lg:block">
           <NavPilula itens={itensDesktop} ativo={ativo} onMudar={irPara} />
-          {/* o menu nasce na borda de baixo da pilula, alinhado a direita */}
           <div className="absolute right-0 bottom-0">
             <Menu aberto={contaAberta} onMudarAberto={setContaAberta} gatilho={() => null}>
               {conteudoConta}
@@ -100,25 +95,6 @@ export function LayoutApp() {
         </div>
 
         <div className="col-start-3 flex items-center justify-end gap-2">
-          {/* botao "Registrar" desligado por enquanto: alguns atalhos levavam a telas inteiras, nao a paineis.
-              os atalhos continuam em REGISTROS (navegacao.ts) e voltam quando todos abrirem direto.
-          {registros.length > 0 ? (
-            <div className="hidden lg:block">
-              <Menu
-                gatilho={(props) => (
-                  <Botao variante="acao" icone="mais" {...props}>
-                    Registrar
-                  </Botao>
-                )}
-              >
-                {registros.map((r) => (
-                  <MenuItem key={r.caminho} icone={r.icone} descricao={r.descricao} onSelecionar={() => navegar(r.caminho)}>
-                    {r.rotulo}
-                  </MenuItem>
-                ))}
-              </Menu>
-            </div>
-          ) : null} */}
           <div className="lg:hidden">
             <Menu
               gatilho={(props) => (

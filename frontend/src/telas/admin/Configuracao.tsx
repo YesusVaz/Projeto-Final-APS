@@ -13,7 +13,6 @@ function iniciais(nome: string) {
   return ((partes[0]?.[0] ?? '') + (partes.length > 1 ? (partes.at(-1)?.[0] ?? '') : '')).toUpperCase()
 }
 
-// configuracoes da pessoa logada. so o gestor ve tambem os parametros do sistema
 export function Configuracao() {
   const { nome, login, perfil } = useLogado()
   const { sair } = useSessao()

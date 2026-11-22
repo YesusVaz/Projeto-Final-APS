@@ -17,7 +17,6 @@ import static br.ufpb.aps.granja.api.CorpoJson.enumeracao;
 import static br.ufpb.aps.granja.api.CorpoJson.inteiro;
 import static br.ufpb.aps.granja.api.CorpoJson.texto;
 
-/** Insumos e movimentos de estoque. */
 final class InsumoController implements Controller {
 
     private final EstoqueService estoque;

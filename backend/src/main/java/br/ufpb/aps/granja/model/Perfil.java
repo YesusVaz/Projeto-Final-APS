@@ -6,10 +6,6 @@ import java.util.Set;
 
 import static br.ufpb.aps.granja.model.Acao.*;
 
-/**
- * Perfis herdados do AveTrack. As permissoes seguem os atores de cada caso de uso (Gestor pode tudo).
- * A checagem roda no servico, nao so na tela.
- */
 public enum Perfil {
     GESTOR(EnumSet.allOf(Acao.class)),
     TECNICO(EnumSet.of(CONSULTAR, CADASTRAR_LOTE, ENCERRAR_LOTE, REGISTRAR_BAIXA, REGISTRAR_ENTRADA_ANIMAIS)),

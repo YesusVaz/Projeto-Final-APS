@@ -1,12 +1,9 @@
-// Tipos e rotulos compartilhados com a API. Os enums chegam em MAIUSCULO (nome do enum do backend)
-// e ficam assim no front, sem converter. So o perfil e minusculo (veja http.ts).
 
 export type Especie = 'FRANGO_CORTE' | 'POEDEIRA'
 export type StatusLote = 'ATIVO' | 'ENCERRADO'
 export type NivelAlerta = 'NORMAL' | 'ATENCAO' | 'CRITICO'
 export type CategoriaInsumo = 'RACAO' | 'VACINA' | 'MEDICAMENTO' | 'MATERIAL'
 
-// motivo do encerramento e da baixa parcial. sao os mesmos tres valores no backend
 export type MotivoSaida = 'VENDA' | 'DESCARTE' | 'TRANSFERENCIA'
 
 export type TipoMovimentoLote =
@@ -48,8 +45,6 @@ export const ROTULO_NIVEL: Record<NivelAlerta, string> = {
   CRITICO: 'Crítico',
 }
 
-// chave de idempotencia (RN22). uma por tentativa: so troca depois de um envio com sucesso,
-// assim reenviar ou dar duplo clique nao duplica o lancamento
 export function novoCodigoLancamento(): string {
   return `LAN-${crypto.randomUUID()}`
 }

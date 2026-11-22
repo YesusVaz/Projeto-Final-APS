@@ -18,18 +18,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 
-/**
- * API REST com o HttpServer do JDK, sem framework. POST /api/login confere a senha com bcrypt (RNF09)
- * e devolve um token. As outras rotas mandam esse token no cabecalho Authorization: Bearer.
- * Aqui ficam so o servidor e o despacho das rotas. Cada recurso tem seu controller, o erro vira
- * status no {@link TratadorDeErros} e as regras ficam nos servicos.
- */
 public final class ApiGranja {
 
     private final AutenticacaoService autenticacao;
     private final List<Rota> rotas = new ArrayList<>();
 
-    /** Recebe a aplicacao montada pela Composicao e registra um controller por recurso. */
     public ApiGranja(Composicao.Aplicacao app) {
         this.autenticacao = app.autenticacao();
         List<Controller> controllers = List.of(
@@ -41,12 +34,10 @@ public final class ApiGranja {
         controllers.forEach(c -> rotas.addAll(c.rotas()));
     }
 
-    /** Sobe o servidor. Porta 0 pega uma livre (usado nos testes). */
     public HttpServer iniciar(int porta) throws IOException {
         return iniciar(null, porta);
     }
 
-    /** Igual a {@link #iniciar(int)}, mas escutando em outro endereco (ex.: 0.0.0.0 dentro do Docker). Nulo = so a maquina local. */
     public HttpServer iniciar(String endereco, int porta) throws IOException {
         InetAddress host = endereco == null || endereco.isBlank()
                 ? InetAddress.getLoopbackAddress() : InetAddress.getByName(endereco);
@@ -107,7 +98,6 @@ public final class ApiGranja {
         Http.enviar(ex, resposta.status(), resposta.corpo());
     }
 
-    /** Quebra o ?a=1&b=2 da URL num mapa. Chave repetida fica com o ultimo valor. */
     private static Map<String, String> consulta(String bruta) {
         Map<String, String> valores = new HashMap<>();
         if (bruta == null || bruta.isEmpty()) {

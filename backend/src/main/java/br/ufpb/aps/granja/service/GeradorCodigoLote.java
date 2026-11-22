@@ -1,6 +1,5 @@
 package br.ufpb.aps.granja.service;
 
-/** RN04: codigo no formato LOT-AAAA-NNN, o sequencial recomeca todo ano. */
 public final class GeradorCodigoLote {
 
     private GeradorCodigoLote() {

@@ -8,7 +8,6 @@ import { SessaoProvider } from './sessao/SessaoProvider.tsx'
 import { Vitrine } from './telas/Vitrine.tsx'
 import { ToastProvider } from './ui'
 
-// /#vitrine abre a conferencia dos componentes. o resto do sistema roda pelo roteador
 const vitrine = window.location.hash === '#vitrine'
 
 createRoot(document.getElementById('root')!).render(

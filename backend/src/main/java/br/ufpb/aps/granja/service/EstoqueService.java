@@ -16,7 +16,6 @@ import br.ufpb.aps.granja.repository.UnidadeDeTrabalho;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** UC07 (cadastrar insumo), UC08 (entrada e saida) e UC09 (alerta de minimo). */
 public final class EstoqueService {
 
     private final UnidadeDeTrabalho uow;
@@ -44,7 +43,6 @@ public final class EstoqueService {
         return uow.executar(() -> insumos.inserir(nome.trim(), categoria, unidade.trim(), nivelMinimo));
     }
 
-    /** UC08: entrada ou saida. Saldo nunca negativo (RN07). Insumo inativo recusa (RN19). */
     public Insumo movimentar(Usuario usuario, long insumoId, TipoMovimentoEstoque tipo, int quantidade,
                              OrigemMovimento origem, CodigoLancamento codigo, LocalDateTime agora) {
         Autorizacao.exigir(usuario, Acao.MOVIMENTAR_ESTOQUE);
@@ -66,7 +64,6 @@ public final class EstoqueService {
         return insumos.listar();
     }
 
-    /** UC09: insumos com saldo igual ou abaixo do minimo. */
     public List<Insumo> alertasDeEstoque(Usuario usuario) {
         Autorizacao.exigir(usuario, Acao.CONSULTAR_ALERTAS_ESTOQUE);
         return insumos.listar().stream().filter(Insumo::abaixoDoMinimo).toList();

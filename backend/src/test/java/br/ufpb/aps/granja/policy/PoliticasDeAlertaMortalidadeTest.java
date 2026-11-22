@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** RN24: duas politicas trocaveis (Strategy) pra classificar a mortalidade por limite. */
 class PoliticasDeAlertaMortalidadeTest {
 
     @Test

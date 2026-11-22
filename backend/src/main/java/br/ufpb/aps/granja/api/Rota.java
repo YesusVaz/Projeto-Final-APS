@@ -2,7 +2,6 @@ package br.ufpb.aps.granja.api;
 
 import java.util.regex.Pattern;
 
-/** Uma rota: metodo, caminho (regex, os grupos viram parametros) e o handler. Rota publica nao exige token. */
 record Rota(String metodo, Pattern caminho, boolean publica, Handler handler) {
 
     @FunctionalInterface

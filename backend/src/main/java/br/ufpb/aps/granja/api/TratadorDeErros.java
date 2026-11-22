@@ -12,7 +12,6 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.Map;
 
-/** Traduz cada excecao pro status HTTP (401, 403, 404, 409, 400, 422, 500). A ordem dos ifs importa. */
 final class TratadorDeErros {
 
     private TratadorDeErros() {

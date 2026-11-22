@@ -5,20 +5,17 @@ import { cn } from './cn'
 import { propsItem } from './movimento'
 import { NumeroAnimado } from './NumeroAnimado'
 
-// moldura da pagina: largura maxima e respiro dos lados
 export function Pagina({ className, ...resto }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn('relative mx-auto w-full max-w-[1440px] px-6 pb-20 md:px-12 2xl:px-16', className)} {...resto} />
 }
 
 type CabecalhoPaginaProps = {
-  // caminho pequeno acima do titulo, tipo "Lotes / LOT-2026-003"
   trilha?: ReactNode
   titulo: string
   descricao?: string
   acoes?: ReactNode
 }
 
-// o h1 e focavel (tabIndex -1) pra o layout mandar o foco pra ele a cada troca de rota
 export function CabecalhoPagina({ trilha, titulo, descricao, acoes }: CabecalhoPaginaProps) {
   return (
     <section className="flex flex-wrap items-end justify-between gap-6 pt-10 pb-8 md:pt-14">
@@ -34,25 +31,21 @@ export function CabecalhoPagina({ trilha, titulo, descricao, acoes }: CabecalhoP
   )
 }
 
-// o cartao e raro de proposito: so onde a pessoa precisa decidir ou preencher algo
 export function Cartao({ className, ...resto }: HTMLAttributes<HTMLElement>) {
   return <section className={cn('rounded-3xl border border-line-card bg-surface p-6', className)} {...resto} />
 }
 
-// titulo pequeno de secao
 export function TituloSecao({ className, ...resto }: HTMLAttributes<HTMLHeadingElement>) {
   return <h2 className={cn('text-[13px] font-medium text-ink-3', className)} {...resto} />
 }
 
 type ItemListaProps = {
-  // link interno (router). sem recarregar a pagina
   to?: string
   href?: string
   className?: string
   children: ReactNode
 }
 
-// linha de lista com divisoria fina. vira link quando recebe to ou href
 export function ItemLista({ to, href, className, children }: ItemListaProps) {
   const classes = cn(
     'flex items-center gap-3.5 border-t border-line-soft py-[15px] transition-colors first:border-t-0',
@@ -76,17 +69,13 @@ export function ItemLista({ to, href, className, children }: ItemListaProps) {
 }
 
 type EstatisticaProps = {
-  // numero sobe de 0 ate o valor. texto aparece como veio
   valor: string | number
   rotulo: string
   descricao?: string
-  // posicao na fila de entrada
   indice?: number
-  // grande (52px) no inicio; medio (40px) nos detalhes
   tamanho?: 'grande' | 'medio'
 }
 
-// numero grande de resumo, solto no fundo
 export function Estatistica({ valor, rotulo, descricao, indice = 0, tamanho = 'grande' }: EstatisticaProps) {
   return (
     <motion.div {...propsItem(indice)}>
@@ -104,7 +93,6 @@ export function Estatistica({ valor, rotulo, descricao, indice = 0, tamanho = 'g
   )
 }
 
-// o ovo da marca: duas metades que se separam pela trinca, como na abertura do app
 const OVO = 'M60 8C88 8 108 62 108 88a48 48 0 0 1-96 0C12 62 32 8 60 8z'
 const TRINCA = 'M8 82L14 80L30 70L44 88L60 72L76 90L90 72L106 82L112 80'
 

@@ -22,10 +22,6 @@ import br.ufpb.aps.granja.repository.UnidadeDeTrabalho;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/**
- * UC13: registro da alimentacao. Numa transacao so (RN23) grava o registro, a saida de racao
- * no estoque (RN10) e o codigo do lancamento. Se faltar racao, nao grava nada.
- */
 public final class AlimentacaoService {
 
     private final UnidadeDeTrabalho uow;

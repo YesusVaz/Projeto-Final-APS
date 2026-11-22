@@ -10,11 +10,9 @@ type PainelProps = {
   titulo: string
   descricao?: string
   children: ReactNode
-  // botoes do pe do painel (Cancelar, Salvar)
   rodape?: ReactNode
 }
 
-// painel lateral pra criar e editar. a pagina fica escurecida atras
 export function Painel({ aberto, onFechar, titulo, descricao, children, rodape }: PainelProps) {
   const idTitulo = useId()
   const dialogo = useDialogo(aberto, onFechar)

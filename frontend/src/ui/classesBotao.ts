@@ -22,7 +22,6 @@ const TAMANHOS: Record<TamanhoBotao, string> = {
   icone: 'size-10',
 }
 
-// as classes ficam separadas do componente pra um link (<a>) poder ter cara de botao
 export function classesBotao(variante: VarianteBotao = 'primario', tamanho: TamanhoBotao = 'md', extra?: string) {
   return cn(BASE, VARIANTES[variante], TAMANHOS[tamanho], extra)
 }

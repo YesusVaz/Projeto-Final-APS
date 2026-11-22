@@ -1,6 +1,5 @@
 package br.ufpb.aps.granja.policy;
 
-/** Criador concreto: faz a politica que classifica pelo percentual acumulado. */
 public class CriadorAlertaAcumulado extends CriadorPoliticaAlerta {
 
     @Override

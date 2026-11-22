@@ -4,7 +4,6 @@ import br.ufpb.aps.granja.model.Acao;
 import br.ufpb.aps.granja.model.Usuario;
 import br.ufpb.aps.granja.model.excecao.AcessoNegadoException;
 
-/** RN25: a permissao e checada no servico antes de qualquer efeito. Nao depende da tela. */
 final class Autorizacao {
 
     private Autorizacao() {

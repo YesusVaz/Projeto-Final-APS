@@ -21,7 +21,6 @@ type Props = {
 
 type Erros = Partial<Record<'lote' | 'insumo' | 'quantidade' | 'data', string>>
 
-// painel lateral: a racao servida ao lote sai do estoque na mesma hora
 export function PainelAlimentacao({ aberto, onFechar, lotes, racoes, loteInicial, onConcluir }: Props) {
   const { token } = useLogado()
   const avisar = useToast()

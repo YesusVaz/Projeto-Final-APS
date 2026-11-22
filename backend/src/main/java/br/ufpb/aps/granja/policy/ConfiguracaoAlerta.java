@@ -1,6 +1,5 @@
 package br.ufpb.aps.granja.policy;
 
-/** Criterio e limites de alerta em vigor, em percentual. */
 public record ConfiguracaoAlerta(CriterioAlerta criterio, double atencao, double critico) {
     public ConfiguracaoAlerta {
         if (criterio == null) {

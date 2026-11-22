@@ -10,10 +10,8 @@ import br.ufpb.aps.granja.policy.CriterioAlerta;
 import br.ufpb.aps.granja.policy.PoliticaAlertaMortalidade;
 import br.ufpb.aps.granja.repository.ConfiguracaoAlertaRepository;
 
-/** RN18 e RN24: o Gestor define criterio e limites, e a politica vem do criador certo. */
 public final class ConfiguracaoAlertaService {
 
-    /** Limites padrao enquanto o Gestor nao mexe: 2% de atencao e 5% de critico no dia. */
     static final ConfiguracaoAlerta PADRAO = new ConfiguracaoAlerta(CriterioAlerta.DIARIO, 2.0, 5.0);
 
     private final ConfiguracaoAlertaRepository repositorio;
@@ -22,7 +20,6 @@ public final class ConfiguracaoAlertaService {
         this.repositorio = repositorio;
     }
 
-    /** So o Gestor muda os limites (RN18). A politica e montada antes de gravar, o que ja valida. */
     public ConfiguracaoAlerta configurar(Usuario usuario, CriterioAlerta criterio, double atencao, double critico) {
         Autorizacao.exigir(usuario, Acao.CONFIGURAR_LIMITES);
         ConfiguracaoAlerta configuracao = new ConfiguracaoAlerta(criterio, atencao, critico);
@@ -36,7 +33,6 @@ public final class ConfiguracaoAlertaService {
         return atual();
     }
 
-    /** Politica em vigor. O servico de lote usa ela na hora de avaliar a mortalidade. */
     public PoliticaAlertaMortalidade politicaAtual() {
         return criarPolitica(atual());
     }
@@ -45,7 +41,6 @@ public final class ConfiguracaoAlertaService {
         return repositorio.buscar().orElse(PADRAO);
     }
 
-    /** Factory Method: o criterio escolhe o criador, e quem usa so ve a interface. */
     private static PoliticaAlertaMortalidade criarPolitica(ConfiguracaoAlerta configuracao) {
         CriadorPoliticaAlerta criador = configuracao.criterio() == CriterioAlerta.ACUMULADO
                 ? new CriadorAlertaAcumulado()

@@ -10,8 +10,6 @@ import { PainelMortalidade } from '../registros/PainelMortalidade'
 
 type Props = { lotes: Lote[]; onConcluir: () => void }
 
-// os registros do dia abrem em painel lateral sobre a lista de lotes, por ?mortalidade=1 e ?alimentacao=1
-// (com &lote=ID quando ja se sabe o lote). o painel de cada um so existe pra quem tem permissao
 export function PaineisRegistro({ lotes, onConcluir }: Props) {
   const { perfil } = useLogado()
   const [params, setParams] = useSearchParams()
@@ -29,7 +27,6 @@ export function PaineisRegistro({ lotes, onConcluir }: Props) {
   )
 }
 
-// busca o estoque so se a pessoa pode alimentar, e recarrega depois de gravar (o saldo da racao mudou)
 function PainelDeAlimentacao({ lotes, onConcluir, ...resto }: { aberto: boolean; onFechar: () => void; lotes: Lote[]; loteInicial: string; onConcluir: () => void }) {
   const insumos = useCarregar(listarInsumos)
   const racoes = insumos.carga.situacao === 'pronto' ? insumos.carga.dados.filter((i) => i.categoria === 'RACAO' && i.ativo) : []

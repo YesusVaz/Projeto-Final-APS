@@ -28,7 +28,6 @@ import { PainelNovoInsumo } from './PainelNovoInsumo'
 
 type Filtro = 'todos' | CategoriaInsumo
 
-// barra cheia = saldo igual ou acima do minimo. abaixo disso ela encolhe e muda de cor
 function nivel(i: Insumo): number {
   return i.nivelMinimo > 0 ? Math.min(100, (i.saldo / i.nivelMinimo) * 100) : 100
 }
@@ -39,7 +38,6 @@ export function Estoque() {
   const [filtro, setFiltro] = useState<Filtro>('todos')
   const [busca, setBusca] = useState('')
   const [novoAberto, setNovoAberto] = useState(false)
-  // a entrada abre por ?entrada=1 (e &insumo=ID pra ja vir escolhido), assim a lista nao recarrega
   const [params, setParams] = useSearchParams()
 
   const podeCadastrar = permite(perfil, 'cadastrarInsumo')

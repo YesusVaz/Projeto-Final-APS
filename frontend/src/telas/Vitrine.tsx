@@ -67,7 +67,6 @@ function Bloco({ nome, children }: { nome: string; children: ReactNode }) {
   )
 }
 
-// pagina de conferencia dos componentes. abre em /#vitrine e nao entra no menu do sistema
 export function Vitrine() {
   const avisar = useToast()
   const [secao, setSecao] = useState<Secao>('lotes')

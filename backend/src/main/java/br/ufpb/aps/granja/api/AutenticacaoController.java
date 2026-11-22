@@ -10,7 +10,6 @@ import java.util.List;
 import static br.ufpb.aps.granja.api.CorpoJson.senha;
 import static br.ufpb.aps.granja.api.CorpoJson.texto;
 
-/** Login e logout (UC02). O login e a unica rota sem token. */
 final class AutenticacaoController implements Controller {
 
     private final AutenticacaoService autenticacao;

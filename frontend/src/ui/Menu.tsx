@@ -2,7 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { cn } from './cn'
 import { Icone, type NomeIcone } from './Icone'
 
-// o que o gatilho recebe pra se ligar ao menu
 export type PropsGatilho = {
   onClick: () => void
   'aria-expanded': boolean
@@ -13,20 +12,16 @@ type MenuProps = {
   gatilho: (props: PropsGatilho) => ReactNode
   children: ReactNode
   alinhar?: 'direita' | 'esquerda'
-  // controlado de fora: quem abre e o avatar da navbar, que marca o botao com data-abre-menu
   aberto?: boolean
   onMudarAberto?: (aberto: boolean) => void
 }
 
 const FecharMenu = createContext<() => void>(() => {})
 
-// menu que abre embaixo do gatilho. fecha com Esc, clique fora ou ao escolher um item.
-// setas pra cima e pra baixo andam pelos itens
 export function Menu({ gatilho, children, alinhar = 'direita', aberto: abertoFora, onMudarAberto }: MenuProps) {
   const [abertoDentro, setAbertoDentro] = useState(false)
   const aberto = abertoFora ?? abertoDentro
   const raiz = useRef<HTMLDivElement>(null)
-  // refaz as escutas se o callback de fora mudar; e barato e evita guardar o callback numa ref
   const definir = useCallback(
     (valor: boolean) => {
       setAbertoDentro(valor)
@@ -37,7 +32,6 @@ export function Menu({ gatilho, children, alinhar = 'direita', aberto: abertoFor
 
   useEffect(() => {
     if (!aberto) return
-    // foca o primeiro item quando abre
     raiz.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
 
     function aoClicarFora(e: PointerEvent) {

@@ -4,7 +4,6 @@ import br.ufpb.aps.granja.service.LoteService;
 
 import java.util.List;
 
-/** Lote com historico e o resultado da checagem de consistencia (RN06r). */
 public record LoteDetalheDto(long id, String codigo, String especie, int quantidadeInicial, int saldo, String status,
                              boolean consistente, List<MovimentoLoteDto> historico) {
 

@@ -15,12 +15,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Random;
 
-/**
- * Dados de exemplo para testar o Nucleo (liga com o argumento --demo ou a variavel GRANJA_DEMO=1).
- * Tudo passa pelos servicos de verdade, com as mesmas regras de sempre (saldo, perfil, codigo de lancamento),
- * so que com datas espalhadas pelas ultimas semanas.
- * So roda se ainda nao existir nenhum lote, entao reiniciar com um banco em arquivo nao duplica nada.
- */
 final class DadosDeDemonstracao {
 
     private final Composicao.Aplicacao app;
@@ -37,7 +31,6 @@ final class DadosDeDemonstracao {
         this.hoje = hoje;
     }
 
-    /** Cria os dados se o banco estiver sem lotes. Devolve true se criou. */
     static boolean semear(Composicao.Aplicacao app) {
         return semear(app, LocalDate.now());
     }
@@ -71,8 +64,6 @@ final class DadosDeDemonstracao {
         ajustarEstoqueBaixo(in);
     }
 
-    // ---------- estoque ----------
-
     private record Insumos(Insumo racaoInicial, Insumo racaoCrescimento, Insumo racaoPostura, Insumo newcastle,
                            Insumo antibiotico, Insumo maravalha) {
     }
@@ -102,15 +93,12 @@ final class DadosDeDemonstracao {
                 OrigemMovimento.COMPRA, codigo(), agora(dia(diasAtras), 10));
     }
 
-    // ---------- lotes ----------
-
     private Lote lote(Especie especie, int aves, int diasAtras, int idadeInicial) {
         LocalDate chegada = dia(diasAtras);
         return app.lotes().cadastrar(tecnico, codigo(), especie, Quantidade.de(aves), chegada, idadeInicial,
                 agora(chegada, 7));
     }
 
-    /** Frango de corte: racao diaria e mortes pequenas. O lote A tem um dia ruim (atencao), o B um dia critico. */
     private void frango(Lote lote, Insumos in, int dias, int aves, boolean diaRuimDeAtencao) {
         int vivas = aves;
         for (int d = dias - 1; d >= 0; d--) {
@@ -118,10 +106,10 @@ final class DadosDeDemonstracao {
             int idade = dias - d;
             int mortes = 2 + acaso.nextInt(Math.max(3, aves / 200));
             if (diaRuimDeAtencao && d == 8) {
-                mortes = aves * 36 / 1000; // 3,6% no dia: passa do limite de atencao
+                mortes = aves * 36 / 1000;
             }
             if (!diaRuimDeAtencao && d == 3) {
-                mortes = aves * 70 / 1000; // 7% no dia: critico
+                mortes = aves * 70 / 1000;
             }
             mortes = Math.min(mortes, vivas - 1);
             app.lotes().registrarMortalidade(funcionario, lote.id(), mortes,
@@ -134,7 +122,6 @@ final class DadosDeDemonstracao {
         }
     }
 
-    /** Poedeira: racao a cada dois dias e mortes raras. */
     private void poedeira(Lote lote, Insumos in, int aves, int diasComRegistro) {
         int vivas = aves;
         for (int d = diasComRegistro - 1; d >= 0; d--) {
@@ -151,7 +138,6 @@ final class DadosDeDemonstracao {
         }
     }
 
-    /** Lote que ja foi vendido: historico curto e encerramento (a baixa do saldo restante e automatica). */
     private void loteEncerrado(Lote lote, Insumos in, int diasDeLote, int aves) {
         int vivas = aves;
         for (int d = diasDeLote - 1; d >= 12; d -= 7) {
@@ -167,7 +153,6 @@ final class DadosDeDemonstracao {
         app.lotes().encerrar(tecnico, lote.id(), MotivoEncerramento.VENDA, codigo(), agora(venda, 15));
     }
 
-    /** Deixa alguns insumos abaixo do minimo, para o alerta de estoque ter o que mostrar. */
     private void ajustarEstoqueBaixo(Insumos in) {
         reduzirAte(in.maravalha(), 8);
         reduzirAte(in.antibiotico(), 7);
@@ -181,8 +166,6 @@ final class DadosDeDemonstracao {
                     OrigemMovimento.USO_GERAL, codigo(), agora(dia(1), 10));
         }
     }
-
-    // ---------- utilidades ----------
 
     private LocalDate dia(int diasAtras) {
         return hoje.minusDays(diasAtras);

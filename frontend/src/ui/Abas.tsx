@@ -11,7 +11,6 @@ type AbasProps<T extends string> = {
   className?: string
 }
 
-// abas em pilula: troca o que a tela mostra. setas esquerda e direita andam entre elas
 export function Abas<T extends string>({ opcoes, valor, onMudar, rotulo, className }: AbasProps<T>) {
   function teclar(e: KeyboardEvent<HTMLDivElement>) {
     const passo = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
@@ -58,7 +57,6 @@ type FichasProps<T extends string> = {
   className?: string
 }
 
-// fichas de filtro de lista (Todos, Ativos...). uma escolhida por vez
 export function Fichas<T extends string>({ opcoes, valor, onMudar, rotulo, className }: FichasProps<T>) {
   return (
     <div role="group" aria-label={rotulo} className={cn('flex flex-wrap gap-2', className)}>

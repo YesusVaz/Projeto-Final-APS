@@ -6,7 +6,6 @@ import { ToastContexto, type PedidoToast } from './toastContexto'
 
 type ToastNaTela = PedidoToast & { id: number }
 
-// coloque uma vez perto da raiz. quem estiver embaixo chama useToast() pra avisar
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [lista, setLista] = useState<ToastNaTela[]>([])
   const proximo = useRef(1)

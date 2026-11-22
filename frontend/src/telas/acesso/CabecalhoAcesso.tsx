@@ -1,4 +1,3 @@
-// titulo e frase de cada tela de acesso. o h1 e focavel pra o leitor de tela
 export function CabecalhoAcesso({ titulo, descricao }: { titulo: string; descricao: string }) {
   return (
     <>
