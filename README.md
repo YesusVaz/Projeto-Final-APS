@@ -23,7 +23,7 @@ Também entra a configuração dos limites do alerta de mortalidade (só o Gesto
 - **Backend** em Java 17 e Maven, com a API REST sobre o `HttpServer` do JDK (sem framework) e banco SQLite. Camadas: controller, service, model, policy e repository.
 - **Frontend** em React 19, TypeScript, Vite e Tailwind v4, na pasta [`frontend/`](frontend/). Telas: login, início, lotes (lista e detalhe), estoque, alertas e configurações.
 - **Três perfis** (Gestor, Técnico e Funcionário), com a autorização checada no serviço e não só na tela. A API responde 403 quando a ação não é permitida.
-- **111 testes automatizados** no backend.
+- **6 testes automatizados** no backend (o mínimo das orientações da disciplina para equipe individual). A `dev` tem a suíte completa.
 - **Banco persistente** (SQLite em arquivo) e **Docker**.
 
 ### Os desafios do enunciado

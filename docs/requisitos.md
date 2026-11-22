@@ -265,7 +265,7 @@ Estado em 11/11/2026: o **domínio** de todos os itens abaixo está implementado
 
 ## 8. Limitações conhecidas
 
-- O backend tem **229 testes automatizados** (`mvn test`): domínio, políticas, serviços, persistência SQLite e API. Os testes que comprovam cada regra estão na [matriz de rastreabilidade](matriz-rastreabilidade.md).
+- O backend desta branch tem **6 testes automatizados** (`mvn test`), o mínimo das orientações; a suíte completa está na `dev`. Os testes que comprovam cada regra estão na [matriz de rastreabilidade](matriz-rastreabilidade.md).
 - Baixas parciais de lote (venda, descarte, transferência sem encerrar) entram pelo `LoteService.registrarBaixa`.
 - O front-end React (`frontend/`) fala com a API real. Nada é simulado nem estático.
 - Os 30 casos de uso têm implementação. Ficam fora o que a seção 6 declara (backup automático diário, XLSX, HTTPS, LGPD, desempenho com 100 mil registros).

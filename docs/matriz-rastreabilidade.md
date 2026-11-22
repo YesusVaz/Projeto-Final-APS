@@ -121,14 +121,13 @@ Observação: o mínimo do PDF pede **duas categorias diferentes**. Strategy e O
 
 ## 5. Situação atual na branch `entrega-minima`: os 7 casos de uso do Núcleo
 
-Serviços em `service/`, persistência em `persistencia/`, API em `api/` e eventos em `evento/`. O backend tem **111 testes** (`mvn test`), todos passando.
+Serviços em `service/`, persistência em `persistencia/`, API em `api/` e eventos em `evento/`. O backend tem **6 testes** (`mvn test`), todos passando: o mínimo pedido às equipes individuais. A suíte completa (231 testes) está na branch `dev`.
 
-| UC | Caso de uso | Serviço | Testes (classe) |
-|---|---|---|---|
-| UC02 | Autenticar | `AutenticacaoService` | `AutenticacaoServiceTest` (17), `BloqueioDeLoginTest` (7) |
-| UC04, UC04.A, UC04.B, UC06 | Lote, encerramento, consulta e mortalidade | `LoteService` | `LoteServiceTest` (16), `LoteTest` (8), `ConsistenciaBancoTest` (2) |
-| UC07, UC08, UC09 | Insumo, estoque e alerta de mínimo | `EstoqueService` | `EstoqueServiceTest` (8), `InsumoTest` (3) |
-| UC13 | Alimentação | `AlimentacaoService` | `AlimentacaoServiceTest` (7) |
-| (apoio ao UC06) | Limites do alerta de mortalidade | `ConfiguracaoAlertaService` | `ConfiguracaoAlertaServiceTest` (4) |
-
-Transversais: `ApiGranjaTest` (18) exercita as rotas e os códigos HTTP (inclusive o 403 por perfil, RN25); `BancoTest` (4) cobre a persistência; `AuditoriaImutavelTest` (1) cobre a imutabilidade do log; `DadosDeDemonstracaoTest` (2) garante que os dados de exemplo passam pelas regras; `PerfilTest` (4), `QuantidadeTest` (3), `PoliticasDeAlertaMortalidadeTest` (4) e `CriadorDePoliticaAlertaTest` (3) cobrem o domínio e os padrões Strategy e Factory Method. O Observer está em `BarramentoEventos`, com `AuditoriaListener` e `AlertaListener`.
+| Teste | Classe | O que comprova |
+|---|---|---|
+| 1 | `LoteTest` · `saidaMaiorQueSaldoELancaSaldoInsuficienteESemAlterarSaldo` | RN07: saldo do lote nunca negativo (UC04, UC06) |
+| 2 | `LoteTest` · `encerrarGeraBaixaDoSaldoRestanteEFechaOLote` | RN21: encerramento baixa o saldo restante (UC04.A) |
+| 3 | `PoliticasDeAlertaMortalidadeTest` · `diariaClassificaExatamenteNosLimites` | RN24: política de alerta no limite exato (padrão Strategy) |
+| 4 | `LoteServiceTest` · `mortalidadeRegistradaEntraNoLogDeAuditoria` | UC06 de ponta a ponta, com o Observer gravando a auditoria |
+| 5 | `AlimentacaoServiceTest` · `registroDeAlimentacaoBaixaARacaoNoEstoque` | UC13 e RN10: alimentação baixa a ração do estoque |
+| 6 | `ApiGranjaTest` · `funcionarioNaoCadastraLoteRecebe403` | RN25: autorização por perfil na API (HTTP 403) |

@@ -39,23 +39,6 @@ class LoteTest {
     }
 
     @Test
-    void saidaIgualAoSaldoZeraSemFicarNegativo() {
-        lote.aplicar(saida(TipoMovimentoLote.MORTALIDADE, 300, "M-1"));
-
-        assertTrue(lote.saldo().ehZero());
-        assertThrows(SaldoInsuficienteException.class,
-                () -> lote.aplicar(saida(TipoMovimentoLote.MORTALIDADE, 1, "M-2")));
-    }
-
-    @Test
-    void loteEncerradoRejeitaNovosMovimentos() {
-        lote.encerrar(MotivoEncerramento.VENDA, new CodigoLancamento("E-1"), AGORA);
-
-        assertThrows(LoteEncerradoException.class,
-                () -> lote.aplicar(saida(TipoMovimentoLote.MORTALIDADE, 1, "M-1")));
-    }
-
-    @Test
     void encerrarGeraBaixaDoSaldoRestanteEFechaOLote() {
         lote.aplicar(saida(TipoMovimentoLote.MORTALIDADE, 20, "M-1"));
 
@@ -68,46 +51,4 @@ class LoteTest {
         assertTrue(lote.saldo().ehZero());
     }
 
-    @Test
-    void encerrarLoteSemSaldoNaoGeraBaixa() {
-        lote.aplicar(saida(TipoMovimentoLote.MORTALIDADE, 300, "M-1"));
-
-        assertTrue(lote.encerrar(MotivoEncerramento.DESCARTE, new CodigoLancamento("E-1"), AGORA).isEmpty());
-        assertFalse(lote.estaAtivo());
-    }
-
-    @Test
-    void encerrarDuasVezesERejeitado() {
-        lote.encerrar(MotivoEncerramento.TRANSFERENCIA, new CodigoLancamento("E-1"), AGORA);
-
-        assertThrows(LoteEncerradoException.class,
-                () -> lote.encerrar(MotivoEncerramento.VENDA, new CodigoLancamento("E-2"), AGORA));
-    }
-
-    @Test
-    void saldoSempreIgualASomaAlgebricaDoHistorico() {
-        List<MovimentoLote> historico = new ArrayList<>();
-        historico.add(lote.movimentoInicial(new CodigoLancamento("I-1"), AGORA));
-
-        for (MovimentoLote m : List.of(saida(TipoMovimentoLote.MORTALIDADE, 7, "M-1"),
-                                       saida(TipoMovimentoLote.MORTALIDADE, 3, "M-2"),
-                                       saida(TipoMovimentoLote.BAIXA_DESCARTE, 10, "B-1"))) {
-            lote.aplicar(m);
-            historico.add(m);
-        }
-        assertEquals(280, lote.saldo().valor());
-        assertTrue(lote.consistenteCom(historico));
-
-        lote.encerrar(MotivoEncerramento.VENDA, new CodigoLancamento("E-1"), AGORA).ifPresent(historico::add);
-        assertTrue(lote.consistenteCom(historico), "após o encerramento o histórico também deve fechar em zero");
-    }
-
-    @Test
-    void historicoIncompletoEDetectadoComoInconsistente() {
-        lote.aplicar(saida(TipoMovimentoLote.MORTALIDADE, 5, "M-1"));
-
-        List<MovimentoLote> semAMortalidade = List.of(lote.movimentoInicial(new CodigoLancamento("I-1"), AGORA));
-
-        assertFalse(lote.consistenteCom(semAMortalidade));
-    }
 }

@@ -61,61 +61,6 @@ class AlimentacaoServiceTest {
         assertEquals(70, saldoRacao());
     }
 
-    @Test
-    void saidaDaAlimentacaoFicaNoExtratoComOrigemELote() {
-        registrar(30, "A-1");
-
-        List<MovimentoEstoque> extrato = c.app.insumosRepositorio().extrato(racao.id());
-        MovimentoEstoque saida = extrato.get(extrato.size() - 1);
-
-        assertEquals(TipoMovimentoEstoque.SAIDA, saida.tipo());
-        assertEquals(OrigemMovimento.ALIMENTACAO, saida.origem());
-        assertEquals(lote.id(), saida.loteId());
-    }
-
-    @Test
-    void faltaDeRacaoNaoGravaNemOLancamentoNemORegistro() {
-        assertThrows(RegraDeNegocioException.class, () -> registrar(150, "A-1"));
-
-        assertEquals(100, saldoRacao());
-        // o codigo A-1 nao ficou gravado, entao a mesma operacao passa com quantidade valida.
-        assertNotNull(registrar(10, "A-1").id());
-    }
-
-    @Test
-    void insumoQueNaoEhRacaoNaoServeParaAlimentar() {
-        Insumo vacina = c.app.estoque().cadastrarInsumo(c.gestor, "Vacina", CategoriaInsumo.VACINA, "dose", Quantidade.de(5));
-        c.app.estoque().movimentar(c.gestor, vacina.id(), TipoMovimentoEstoque.ENTRADA, 20,
-                OrigemMovimento.COMPRA, codigo("E-2"), AGORA);
-
-        assertThrows(RegraDeNegocioException.class, () ->
-                alimentacao.registrar(c.funcionario, lote.id(), vacina.id(), 5, HOJE, codigo("A-1"), AGORA));
-    }
-
-    @Test
-    void loteEncerradoNaoRecebeAlimentacaoEORestauraOEstoque() {
-        c.app.lotes().encerrar(c.tecnico, lote.id(), MotivoEncerramento.VENDA, codigo("E-3"), AGORA);
-
-        assertThrows(LoteEncerradoException.class, () -> registrar(30, "A-1"));
-
-        assertEquals(100, saldoRacao());
-    }
-
-    @Test
-    void tecnicoNaoRegistraAlimentacao() {
-        assertThrows(AcessoNegadoException.class, () ->
-                alimentacao.registrar(c.tecnico, lote.id(), racao.id(), 5, HOJE, codigo("A-1"), AGORA));
-    }
-
-    @Test
-    void funcionarioRegistraAlimentacao() {
-        RegistroAlimentacao registro = alimentacao.registrar(c.funcionario, lote.id(), racao.id(), 5, HOJE,
-                codigo("A-1"), AGORA);
-
-        assertEquals(HOJE, registro.data());
-        assertTrue(saldoRacao() == 95);
-    }
-
     private RegistroAlimentacao registrar(int kg, String codigoLancamento) {
         return alimentacao.registrar(c.funcionario, lote.id(), racao.id(), kg, HOJE, codigo(codigoLancamento), AGORA);
     }
