@@ -1,133 +1,73 @@
-# Matriz de rastreabilidade — versão 2 (atualizada em 18/11/2026)
+# Matriz de rastreabilidade — versão 3 (atualizada em 30/11/2026)
 
-> **Branch `entrega-minima`:** a seção 5 abaixo lista só os 7 casos de uso do Núcleo, que são os que existem no código desta branch. A matriz com os 30 está na branch `dev`.
+> **Branch `entrega-minima`:** esta matriz cobre só os 7 casos de uso do Núcleo (UC02, UC04, UC06, UC07, UC08, UC09 e UC13), que são os que existem no código desta branch. A matriz dos 30 casos de uso está na branch `dev`.
 
-Liga cada regra e caso de uso à classe que o implementa e ao teste que o comprova. As seções 1 a 4 são da v1 (Parcial 01) e mostram o núcleo como estava: o que lá aparece como 🔶 (serviço, persistência, API, eventos) já foi implementado. A **seção 5** traz a situação atual, com todos os 30 casos de uso. Será fechada no pacote final (01/12).
+Liga cada regra e caso de uso à classe que o implementa e ao teste que o comprova. O backend tem **6 testes** (`mvn test`), todos passando: o mínimo pedido às equipes individuais.
 
-**Situação:** ✅ implementado e testado (domínio) · 🔶 planejado para 24/11 (serviço, persistência, API) · 🎯 Meta · 📄 Declarado.
+**Situação:** ✅ implementado e testado · ☑️ implementado, sem teste próprio nesta branch · ✅ por construção (garantido pela estrutura do código).
 
-Os caminhos de classe partem de `backend/src/main/java/br/ufpb/aps/granja/`; os de teste, de `backend/src/test/java/br/ufpb/aps/granja/`.
+Os caminhos de classe partem de `backend/src/main/java/br/ufpb/aps/granja/`; os de teste, de `backend/src/test/java/br/ufpb/aps/granja/`. Os testes são identificados por número (1 a 6), conforme a seção 3.
 
 ---
 
 ## 1. Regras de negócio → código → testes
 
-| Regra | UC | Classe / método | Testes | Situação |
+| Regra | UC | Classe / método | Teste | Situação |
 |---|---|---|---|---|
-| **RN07** saldo do lote nunca negativo | UC06, UC04.A | `model/Lote.aplicar`, `model/Quantidade.menos`, `SaldoInsuficienteException` | T01, T02, T13 | ✅ |
-| **RN07** saldo do insumo nunca negativo | UC08, UC13 | `model/Insumo.aplicar`, `SaldoInsuficienteException` | T09 | ✅ |
-| **RN05** lote encerrado não recebe movimento | UC06, UC13 | `model/Lote.aplicar` (exige lote ativo), `StatusLote`, `LoteEncerradoException` | T03 | ✅ |
-| **RN21** encerramento: motivo, baixa do saldo, irreversível | UC04.A | `model/Lote.encerrar`, `MotivoEncerramento.tipoDeBaixa`, `TipoMovimentoLote` | T04, T05, T06 | ✅ |
-| **RN06r** saldo = soma algébrica do histórico | UC04, UC04.B, UC06 | `model/Lote.consistenteCom`, `MovimentoLote.efeitoNoSaldo`, `TipoMovimentoLote.sinal` | T07, T08 | ✅ |
-| **RN06r** quantidades inteiras e não negativas | todos | `model/Quantidade` (record) | T12, T13 | ✅ |
-| **RN19** insumo inativo não recebe movimento | UC08 | `model/Insumo.aplicar`, `model/Insumo.inativar`, `InsumoInativoException` | T10 | ✅ |
-| **UC09** alerta de estoque mínimo (limite exato) | UC09 | `model/Insumo.abaixoDoMinimo` | T11 | ✅ |
-| **RN22** lançamento com código único | UC06, UC08 | `model/CodigoLancamento` (valor, rejeita vazio) | T14 | ✅ valor do código |
-| | | `LoteService`, `EstoqueService` (checagem) e índice `UNIQUE` no repositório SQLite | P01, P02 | 🔶 |
-| **RN23** tudo-ou-nada, saldo = histórico | UC04, UC06, UC13 | verificação da invariante: `Lote.consistenteCom` | T07, T08 | ✅ |
-| | | `repository/Transacao.executar` e `repository/sqlite` | P03, P04 | 🔶 |
-| **RN24** alerta por limite, política substituível (Strategy) | UC06, UC04.B | `policy/PoliticaAlertaMortalidade`, `AlertaMortalidadeDiaria`, `AlertaMortalidadeAcumulada`, `LimitesDeAlerta`, `ResumoMortalidade`, `CriadorPoliticaAlerta`, `CriadorAlertaDiario`, `CriadorAlertaAcumulado` | T19–T25 | ✅ |
-| | | `evento/AlertaListener` (Observer) | P05 | 🔶 |
-| **RN25** autorização por perfil | UC02, UC04.A, UC06, UC07, UC08, UC09, UC13 | `model/Perfil.permite`, `model/Acao`, `model/Usuario.podeExecutar` | T15, T16, T17, T18 | ✅ |
-| | | `service/AutorizacaoService`, `AcessoNegadoException` → HTTP 403 | P06 | 🔶 |
-| **RN02** usuário inativo não age | UC02 | `model/Usuario.podeExecutar`, `Usuario.inativar` | T18 | ✅ |
-| | | autenticação e hash bcrypt (RNF09) | P07 | 🔶 |
-| **RN18** só o Gestor configura limites | UC27 | `model/Acao.CONFIGURAR_LIMITES` em `Perfil.GESTOR`; caso negativo para Técnico e Funcionário | T17 (Gestor), P06 (negativos) | ✅ parcial · 🔶 |
-| **RN10** alimentação baixa o estoque de ração | UC13 | `service/AlimentacaoService`, `model/RegistroAlimentacao`, `Insumo.aplicar` | P08 | 🔶 |
-| **RN04** código `LOT-AAAA-NNN` | UC04 | gerador de código de lote no serviço | P09 | 🔶 |
-| **RN16** histórico mantido 5 anos | UC04.A | por construção: não há operação de exclusão de lote ou movimento | revisão de código | ✅ |
-| RN01, RN03, RN08, RN09, RN11, RN12, RN14, RN15, RN17 | UC01–UC03, UC10–UC12, UC16, UC24 | — | — | 🎯 |
-| RN13, RN20 | UC18, UC19 | — | — | 📄 |
+| **RN07** saldo do lote nunca negativo | UC04, UC06 | `model/Lote.aplicar`, `model/Quantidade.menos`, `SaldoInsuficienteException` | 1 | ✅ |
+| **RN07** saldo do insumo nunca negativo | UC08, UC13 | `model/Insumo.aplicar`, `SaldoInsuficienteException` | — | ☑️ |
+| **RN21** encerramento: motivo, baixa do saldo, irreversível | UC04 | `model/Lote.encerrar`, `MotivoEncerramento.tipoDeBaixa`, `TipoMovimentoLote` | 2 | ✅ |
+| **RN05** lote encerrado não recebe movimento | UC06, UC13 | `model/Lote.aplicar` (exige lote ativo), `LoteEncerradoException` | — | ☑️ |
+| **RN06r** saldo = soma algébrica do histórico | UC04, UC06 | `model/Lote.consistenteCom`, `MovimentoLote.efeitoNoSaldo` | — | ☑️ |
+| **RN19** insumo inativo não recebe movimento | UC08 | `model/Insumo.aplicar`, `InsumoInativoException` | — | ☑️ |
+| **UC09** alerta de estoque mínimo | UC09 | `model/Insumo.abaixoDoMinimo`, `service/EstoqueService` | — | ☑️ |
+| **RN22** lançamento com código único | UC06, UC08, UC13 | `model/CodigoLancamento`, `persistencia/SqliteLancamentoRepository` (chave primária em `lancamento`), `LancamentoDuplicadoException` | — | ☑️ |
+| **RN23** tudo-ou-nada | UC04, UC06, UC13 | `repository/UnidadeDeTrabalho`, `persistencia/Banco.executar` (commit e rollback) | — | ☑️ |
+| **RN24** alerta por limite, política substituível | UC06 | `policy/PoliticaAlertaMortalidade`, `AlertaMortalidadeDiaria`, `AlertaMortalidadeAcumulada` (Strategy); `CriadorPoliticaAlerta`, `CriadorAlertaDiario`, `CriadorAlertaAcumulado` (Factory Method); `evento/AlertaListener` (Observer) | 3, 4 | ✅ |
+| **RN15** log de auditoria imutável | UC06 | `evento/AuditoriaListener`; triggers do SQLite em `persistencia/Banco` | 4 confere a gravação; a imutabilidade não tem teste nesta branch | ☑️ |
+| **RN25** autorização por perfil no serviço | todos | `model/Perfil`, `model/Acao`, `service/Autorizacao.exigir`, `AcessoNegadoException` → HTTP 403 | 6 | ✅ |
+| **RN02** usuário inativo não entra; senha com bcrypt (RNF09) | UC02 | `service/AutenticacaoService` | — | ☑️ |
+| **RN03** 5 tentativas erradas bloqueiam a conta | UC02 | `service/AutenticacaoService`, `ContaBloqueadaException` | — | ☑️ |
+| **RN18** só o Gestor configura limites | UC06 | `Acao.CONFIGURAR_LIMITES` (exclusiva de `Perfil.GESTOR`), `service/ConfiguracaoAlertaService` | — | ☑️ |
+| **RN10** alimentação baixa o estoque de ração | UC13 | `service/AlimentacaoService`, `model/RegistroAlimentacao`, `Insumo.aplicar` | 5 | ✅ |
+| **RN04** código `LOT-AAAA-NNN` | UC04 | `service/GeradorCodigoLote` | 4 (confere `LOT-2026-001`) | ✅ |
+| **RN16** histórico mantido 5 anos | UC04 | não há operação de exclusão de lote ou movimento | revisão de código | ✅ por construção |
 
 ---
 
-## 2. Casos de uso do núcleo → código → testes
+## 2. Casos de uso → código → testes
 
-| UC | Ator | Classes principais (hoje) | Classes planejadas (24/11) | Testes | Situação |
-|---|---|---|---|---|---|
-| UC02 Autenticar | Todos | `Usuario`, `Perfil` | `AutenticacaoService`, `UsuarioRepository` | T15–T18, P07 | ✅ domínio · 🔶 |
-| UC04 Cadastrar lote | Técnico, Gestor | `Lote`, `Quantidade`, `Especie`, `MovimentoLote` | `LoteService.cadastrar`, `LoteController` | T07, T12, P03, P09 | ✅ domínio · 🔶 |
-| UC04.A Encerrar lote | Técnico, Gestor | `Lote.encerrar`, `MotivoEncerramento` | `LoteService.encerrar` | T04, T05, T06 | ✅ domínio · 🔶 |
-| UC04.B Consultar lote | Todos | `Lote.consistenteCom`, `ResumoMortalidade` | `LoteService.consultar` | T07, T08, T19–T22 | ✅ domínio · 🔶 |
-| UC06 Registrar mortalidade | Funcionário, Gestor | `Lote.aplicar`, `MovimentoLote`, `PoliticaAlertaMortalidade` | `LoteService.registrarMortalidade`, `BarramentoEventos` | T01–T03, T19–T22, P01, P05 | ✅ domínio · 🔶 |
-| UC07 Cadastrar insumo | Gestor | `Insumo`, `CategoriaInsumo` | `EstoqueService.cadastrarInsumo` | T09–T11, P06 | ✅ domínio · 🔶 |
-| UC08 Entrada e saída de estoque | Funcionário, Gestor | `Insumo.aplicar`, `MovimentoEstoque`, `TipoMovimentoEstoque`, `OrigemMovimento` | `EstoqueService.movimentar` | T09, T10, P02 | ✅ domínio · 🔶 |
-| UC09 Alerta de estoque mínimo | Gestor | `Insumo.abaixoDoMinimo` | `EstoqueService.alertas`, `AlertaListener` | T11 | ✅ domínio · 🔶 |
-| UC13 Registrar alimentação | Funcionário, Gestor | `RegistroAlimentacao`, `Insumo.aplicar`, `Lote.aplicar` | `AlimentacaoService.registrar` | P08 | 🔶 |
+| UC | Ator | Domínio | Serviço e controller | Teste |
+|---|---|---|---|---|
+| UC02 Autenticar | Todos | `Usuario`, `Perfil` | `AutenticacaoService`, `AutenticacaoController` | 6 |
+| UC04 Cadastrar, consultar e encerrar lote | Técnico, Gestor | `Lote`, `Quantidade`, `Especie`, `MovimentoLote`, `MotivoEncerramento` | `LoteService`, `LoteController` | 1, 2, 4, 6 |
+| UC06 Registrar mortalidade | Funcionário, Gestor | `Lote.aplicar`, `MovimentoLote`, `PoliticaAlertaMortalidade` | `LoteService.registrarMortalidade`, `BarramentoEventos` | 1, 3, 4 |
+| UC07 Cadastrar insumo | Gestor | `Insumo`, `CategoriaInsumo` | `EstoqueService`, `InsumoController` | 5 (preparação) |
+| UC08 Entrada e saída de estoque | Funcionário, Gestor | `Insumo.aplicar`, `MovimentoEstoque`, `TipoMovimentoEstoque`, `OrigemMovimento` | `EstoqueService`, `InsumoController` | 5 (preparação) |
+| UC09 Alerta de estoque mínimo | Gestor | `Insumo.abaixoDoMinimo` | `EstoqueService` | — |
+| UC13 Registrar alimentação | Funcionário, Gestor | `RegistroAlimentacao`, `Insumo.aplicar`, `Lote.aplicar` | `AlimentacaoService`, `AlimentacaoController` | 5 |
 
 ---
 
 ## 3. Testes
 
-### 3.1 Existentes (25, todos passam com `mvn test`)
-
-| ID | Classe de teste | Método |
+| Teste | Classe · método | O que comprova |
 |---|---|---|
-| T01 | `model/LoteTest` | `saidaMaiorQueSaldoELancaSaldoInsuficienteESemAlterarSaldo` |
-| T02 | `model/LoteTest` | `saidaIgualAoSaldoZeraSemFicarNegativo` |
-| T03 | `model/LoteTest` | `loteEncerradoRejeitaNovosMovimentos` |
-| T04 | `model/LoteTest` | `encerrarGeraBaixaDoSaldoRestanteEFechaOLote` |
-| T05 | `model/LoteTest` | `encerrarLoteSemSaldoNaoGeraBaixa` |
-| T06 | `model/LoteTest` | `encerrarDuasVezesERejeitado` |
-| T07 | `model/LoteTest` | `saldoSempreIgualASomaAlgebricaDoHistorico` |
-| T08 | `model/LoteTest` | `historicoIncompletoEDetectadoComoInconsistente` |
-| T09 | `model/InsumoTest` | `saidaMaiorQueSaldoEBloqueadaComMensagemClara` |
-| T10 | `model/InsumoTest` | `insumoInativoNaoRecebeEntradaNemSaida` |
-| T11 | `model/InsumoTest` | `alertaDeEstoqueMinimoDisparaExatamenteNoLimite` |
-| T12 | `model/QuantidadeTest` | `quantidadeNegativaERejeitadaNaCriacao` |
-| T13 | `model/QuantidadeTest` | `subtrairAteZeroPodeMasAlemDeZeroNao` |
-| T14 | `model/QuantidadeTest` | `codigoDeLancamentoEmBrancoERejeitado` |
-| T15 | `model/PerfilTest` | `funcionarioNaoEncerraLoteNemCadastraInsumo` |
-| T16 | `model/PerfilTest` | `tecnicoCadastraEEncerraLoteMasNaoRegistraMortalidade` |
-| T17 | `model/PerfilTest` | `gestorTemAcessoIrrestrito` |
-| T18 | `model/PerfilTest` | `usuarioInativoNaoExecutaNada` |
-| T19 | `policy/PoliticasDeAlertaMortalidadeTest` | `diariaClassificaExatamenteNosLimites` |
-| T20 | `policy/PoliticasDeAlertaMortalidadeTest` | `acumuladaIgnoraOQueAconteceuSoNoDia` |
-| T21 | `policy/PoliticasDeAlertaMortalidadeTest` | `mesmoResumoPodeTerNiveisDiferentesConformeAPoliticaEscolhida` |
-| T22 | `policy/PoliticasDeAlertaMortalidadeTest` | `limitesInvertidosSaoRejeitados` |
-| T23 | `policy/CriadorDePoliticaAlertaTest` | `criadorDiarioProduzPoliticaDiaria` |
-| T24 | `policy/CriadorDePoliticaAlertaTest` | `criadorAcumuladoProduzPoliticaAcumulada` |
-| T25 | `policy/CriadorDePoliticaAlertaTest` | `criadorRejeitaLimitesInvertidos` |
-
-### 3.2 Planejados para a Parcial 02 (24/11)
-
-| ID | Cenário | Regra |
-|---|---|---|
-| P01 | Registrar mortalidade duas vezes com o mesmo código: saldo e histórico não mudam | RN22 |
-| P02 | O `UNIQUE` do banco rejeita código de lançamento duplicado (movimento de lote e de estoque) | RN22 |
-| P03 | Falha simulada no meio do cadastro: lote e movimento inicial são desfeitos (rollback) | RN23 |
-| P04 | Depois de uma sequência de operações, o saldo lido do banco é igual à soma do histórico lido do banco | RN06r, RN23 |
-| P05 | Mortalidade que cruza o limite publica o evento e gera alerta e auditoria | RN24 |
-| P06 | O serviço nega ações por perfil e o controller responde 403 | RN25, RN18 |
-| P07 | Usuário inativo é recusado no login; a senha é armazenada com bcrypt | RN02, RNF09 |
-| P08 | A alimentação baixa o estoque na mesma transação; estoque insuficiente desfaz tudo | RN10, RN23 |
-| P09 | O gerador produz `LOT-AAAA-NNN` sequencial dentro do ano | RN04 |
-
-Total: 25 existentes + 9 planejados = 34, contra o mínimo de 6 do enunciado.
+| 1 | `model/LoteTest` · `saidaMaiorQueSaldoELancaSaldoInsuficienteESemAlterarSaldo` | RN07: saldo do lote nunca negativo |
+| 2 | `model/LoteTest` · `encerrarGeraBaixaDoSaldoRestanteEFechaOLote` | RN21: encerramento baixa o saldo restante |
+| 3 | `policy/PoliticasDeAlertaMortalidadeTest` · `diariaClassificaExatamenteNosLimites` | RN24: política de alerta no limite exato (Strategy) |
+| 4 | `service/LoteServiceTest` · `mortalidadeRegistradaEntraNoLogDeAuditoria` | UC06 de ponta a ponta, com o Observer gravando a auditoria |
+| 5 | `service/AlimentacaoServiceTest` · `registroDeAlimentacaoBaixaARacaoNoEstoque` | UC13 e RN10: alimentação baixa a ração do estoque |
+| 6 | `api/ApiGranjaTest` · `funcionarioNaoCadastraLoteRecebe403` | RN25: autorização por perfil na API (HTTP 403) |
 
 ---
 
 ## 4. Padrões de projeto
 
-| Padrão (categoria GoF) | Onde | Situação |
+| Padrão (categoria GoF) | Onde | Teste |
 |---|---|---|
-| **Strategy** (comportamento) | `PoliticaAlertaMortalidade` com `AlertaMortalidadeDiaria` e `AlertaMortalidadeAcumulada` | ✅ implementado e testado (T19–T22) |
-| **Observer** (comportamento) | `BarramentoEventos`, `OuvinteEvento`, `AuditoriaListener`, `AlertaListener` | 🔶 24/11 |
-| **Factory Method** (criação) | `CriadorPoliticaAlerta` com `CriadorAlertaDiario` e `CriadorAlertaAcumulado` | ✅ implementado e testado (T23–T25) |
+| **Strategy** (comportamento) | `PoliticaAlertaMortalidade` com `AlertaMortalidadeDiaria` e `AlertaMortalidadeAcumulada` | 3 |
+| **Factory Method** (criação) | `CriadorPoliticaAlerta` com `CriadorAlertaDiario` e `CriadorAlertaAcumulado`, escolhido em `ConfiguracaoAlertaService` pelo `CriterioAlerta` | 4 (indireto: o registro de mortalidade passa pela política criada pela fábrica) |
+| **Observer** (comportamento) | `BarramentoEventos`, `OuvinteEvento`, `AuditoriaListener`, `AlertaListener` | 4 |
 
-Observação: o mínimo do PDF pede **duas categorias diferentes**. Strategy e Observer são de comportamento; Factory Method é de criação. Por isso o segundo padrão implementado é o Factory Method, e o Observer fica como terceiro, planejado para 24/11.
-
----
-
-## 5. Situação atual na branch `entrega-minima`: os 7 casos de uso do Núcleo
-
-Serviços em `service/`, persistência em `persistencia/`, API em `api/` e eventos em `evento/`. O backend tem **6 testes** (`mvn test`), todos passando: o mínimo pedido às equipes individuais. A suíte completa (231 testes) está na branch `dev`.
-
-| Teste | Classe | O que comprova |
-|---|---|---|
-| 1 | `LoteTest` · `saidaMaiorQueSaldoELancaSaldoInsuficienteESemAlterarSaldo` | RN07: saldo do lote nunca negativo (UC04, UC06) |
-| 2 | `LoteTest` · `encerrarGeraBaixaDoSaldoRestanteEFechaOLote` | RN21: encerramento baixa o saldo restante (UC04.A) |
-| 3 | `PoliticasDeAlertaMortalidadeTest` · `diariaClassificaExatamenteNosLimites` | RN24: política de alerta no limite exato (padrão Strategy) |
-| 4 | `LoteServiceTest` · `mortalidadeRegistradaEntraNoLogDeAuditoria` | UC06 de ponta a ponta, com o Observer gravando a auditoria |
-| 5 | `AlimentacaoServiceTest` · `registroDeAlimentacaoBaixaARacaoNoEstoque` | UC13 e RN10: alimentação baixa a ração do estoque |
-| 6 | `ApiGranjaTest` · `funcionarioNaoCadastraLoteRecebe403` | RN25: autorização por perfil na API (HTTP 403) |
+O mínimo das orientações pede padrões de **duas categorias diferentes**: Strategy e Observer são de comportamento, Factory Method é de criação.

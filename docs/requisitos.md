@@ -113,13 +113,13 @@ Mínimos da equipe individual (Orientações APS 2026.2): 3 casos de uso complet
 
 ## 4. Casos de uso do núcleo: critérios de aceitação
 
-Estado em 11/11/2026: o **domínio** de todos os itens abaixo está implementado e testado (25 testes). Serviços, persistência e API entram na Parcial 02 (24/11). Ver a coluna "Situação" da matriz.
+Estado em 30/11/2026: todos os itens abaixo estão implementados nesta branch (domínio, serviço, persistência SQLite e API). Os testes estão na [matriz de rastreabilidade](matriz-rastreabilidade.md).
 
 ### UC02 — Autenticar no sistema
 - Credenciais válidas devolvem a identidade com o perfil do usuário.
 - Usuário inativo é recusado (RN02); seu histórico permanece.
 - A senha é guardada como hash bcrypt, nunca em texto (RNF09).
-- Meta: bloqueio por 15 min após 5 tentativas erradas (RN03).
+- Bloqueio por 15 min após 5 tentativas erradas (RN03).
 
 ### UC04 — Cadastrar lote de animais
 - Dados: espécie (frango de corte ou poedeira) e quantidade inicial, inteira e maior que zero.
@@ -187,9 +187,7 @@ Estado em 11/11/2026: o **domínio** de todos os itens abaixo está implementado
 
 ## 5. Regras de negócio
 
-**Legenda de situação:** ✅ domínio implementado e testado hoje · 🔶 depende de serviço/persistência (Parcial 02, 24/11) · 🎯 Meta · 📄 Declarado (especificado, não implementado).
-
-> As marcas das tabelas abaixo são da Parcial 01 (11/11). Depois delas entraram serviços, persistência SQLite, API REST, eventos e os demais casos de uso, com testes em `service/`, `persistencia/` e `api/`. A situação atual por caso de uso está na [matriz de rastreabilidade](matriz-rastreabilidade.md), seção 5.
+**Legenda de situação:** ✅ implementado nesta branch (atualizado em 30/11/2026) · **fora desta branch**: implementada na `dev`, junto com o caso de uso a que pertence. Os testes estão na [matriz de rastreabilidade](matriz-rastreabilidade.md).
 
 ### 5.1 Regras próprias do projeto (RN21–RN25) e a revisão da RN06
 
@@ -197,35 +195,35 @@ Estado em 11/11/2026: o **domínio** de todos os itens abaixo está implementado
 |---|---|---|
 | **RN06r** | O saldo do lote é a soma algébrica dos efeitos de todos os movimentos do histórico. `ENTRADA_INICIAL` soma; `MORTALIDADE` e as baixas (`BAIXA_VENDA`, `BAIXA_DESCARTE`, `BAIXA_TRANSFERENCIA`) subtraem. Quantidades são inteiras, e cada movimento tem quantidade maior que zero. | ✅ |
 | **RN21** | Encerrar um lote exige motivo (venda, descarte, transferência), é irreversível e gera automaticamente a baixa do saldo restante, deixando o saldo em zero. Sem saldo, não há baixa. | ✅ |
-| **RN22** | Todo lançamento (de lote ou de estoque) tem um **código de lançamento** único. Reenviar o mesmo código não altera saldo nem histórico e retorna `LancamentoDuplicadoException`. | ✅ valor do código · 🔶 verificação no serviço e `UNIQUE` no banco |
-| **RN23** | Toda operação é tudo-ou-nada: movimento, atualização do saldo e efeitos automáticos (como a baixa de estoque da alimentação) acontecem na mesma transação. Invariante: saldo = soma do histórico. | ✅ verificação da invariante · 🔶 transação |
-| **RN24** | A classificação de alerta de mortalidade é uma **política substituível**, por limite: (a) percentual de mortes no dia ou (b) percentual acumulado, cada uma com limites de ATENÇÃO e CRÍTICO. O limite exato já classifica no nível mais alto. Limites invertidos (atenção maior que crítico) são rejeitados. Quem configura os limites é o Gestor. | ✅ políticas e criação (Factory Method) · 🔶 disparo no registro |
-| **RN25** | A autorização por perfil é verificada na **camada de serviço**, não só na tela. Ação negada gera `AcessoNegadoException`, traduzida em HTTP 403 pelo controller. | ✅ tabela de permissões · 🔶 serviço |
+| **RN22** | Todo lançamento (de lote ou de estoque) tem um **código de lançamento** único. Reenviar o mesmo código não altera saldo nem histórico e retorna `LancamentoDuplicadoException`. | ✅ |
+| **RN23** | Toda operação é tudo-ou-nada: movimento, atualização do saldo e efeitos automáticos (como a baixa de estoque da alimentação) acontecem na mesma transação. Invariante: saldo = soma do histórico. | ✅ |
+| **RN24** | A classificação de alerta de mortalidade é uma **política substituível**, por limite: (a) percentual de mortes no dia ou (b) percentual acumulado, cada uma com limites de ATENÇÃO e CRÍTICO. O limite exato já classifica no nível mais alto. Limites invertidos (atenção maior que crítico) são rejeitados. Quem configura os limites é o Gestor. | ✅ |
+| **RN25** | A autorização por perfil é verificada na **camada de serviço**, não só na tela. Ação negada gera `AcessoNegadoException`, traduzida em HTTP 403 pelo controller. | ✅ |
 
 ### 5.2 Regras herdadas do AveTrack (RN01–RN20)
 
 | ID | Resumo | Situação neste projeto |
 |---|---|---|
-| RN01 | Login não pode ser alterado após o primeiro acesso | 🎯 UC01 |
-| RN02 | Usuário inativado não faz login; histórico preservado | ✅ `Usuario.podeExecutar` · 🔶 login |
-| RN03 | 5 tentativas erradas bloqueiam a conta por 15 min | 🎯 UC02 |
-| RN04 | Código do lote `LOT-AAAA-NNN`, gerado e imutável | 🔶 gerador no serviço |
+| RN01 | Login não pode ser alterado após o primeiro acesso | fora desta branch (UC01) |
+| RN02 | Usuário inativado não faz login; histórico preservado | ✅ UC02 |
+| RN03 | 5 tentativas erradas bloqueiam a conta por 15 min | ✅ UC02 |
+| RN04 | Código do lote `LOT-AAAA-NNN`, gerado e imutável | ✅ `GeradorCodigoLote` |
 | RN05 | Lote encerrado não recebe novos registros | ✅ |
 | RN06 | Saldo = inicial − mortes | substituída pela **RN06r** |
 | RN07 | Saldo nunca negativo; saída que o negativaria é bloqueada | ✅ insumo e lote |
-| RN08 | Vacinação gera saída de estoque | 🎯 UC11 |
-| RN09 | Tratamento gera saída de estoque | 🎯 UC12 |
-| RN10 | Alimentação gera saída de ração | 🔶 UC13 |
-| RN11 | Taxa de postura = ovos / vivos × 100 | 🎯 UC16 |
-| RN12 | GMD = (peso atual − anterior) / dias | 🎯 UC16 |
-| RN13 | Compra gera entrada de estoque e despesa | ✅ UC19 (`FinanceiroServiceTest`) |
-| RN14 | CNPJ/CPF do fornecedor é único | 🎯 UC10 |
-| RN15 | Log de auditoria é imutável | 🎯 UC03 |
+| RN08 | Vacinação gera saída de estoque | fora desta branch (UC11) |
+| RN09 | Tratamento gera saída de estoque | fora desta branch (UC12) |
+| RN10 | Alimentação gera saída de ração | ✅ UC13 |
+| RN11 | Taxa de postura = ovos / vivos × 100 | fora desta branch (UC16) |
+| RN12 | GMD = (peso atual − anterior) / dias | fora desta branch (UC16) |
+| RN13 | Compra gera entrada de estoque e despesa | fora desta branch (UC19) |
+| RN14 | CNPJ/CPF do fornecedor é único | fora desta branch (UC10) |
+| RN15 | Log de auditoria é imutável | ✅ triggers do SQLite em `Banco` |
 | RN16 | Histórico de lotes encerrados é mantido por 5 anos | ✅ por construção: não existe operação de exclusão de lote ou movimento |
-| RN17 | Alertas sanitários são verificados diariamente | 🎯 UC24 |
-| RN18 | Limites e metas só o Gestor altera | ✅ `CONFIGURAR_LIMITES` é exclusiva do Gestor · 🔶 serviço |
+| RN17 | Alertas sanitários são verificados diariamente | fora desta branch (UC24) |
+| RN18 | Limites e metas só o Gestor altera | ✅ `ConfiguracaoAlertaService` |
 | RN19 | Insumo inativo não recebe movimentos; histórico preservado | ✅ |
-| RN20 | Conversão alimentar = ração consumida / peso ganho | ✅ UC18 (`ConversaoAlimentarTest`, `ManejoEProdutividadeTest`) |
+| RN20 | Conversão alimentar = ração consumida / peso ganho | fora desta branch (UC18) |
 
 ---
 
@@ -236,7 +234,7 @@ Estado em 11/11/2026: o **domínio** de todos os itens abaixo está implementado
 | RNF | Tema | Como é atendido |
 |---|---|---|
 | RNF04 | Integridade referencial | chaves estrangeiras no SQLite; sem exclusão de registros com dependências |
-| RNF09 | Senhas com hash seguro | bcrypt (fator de custo 10 ou mais), Parcial 02 |
+| RNF09 | Senhas com hash seguro | bcrypt (fator de custo 10 ou mais) em `AutenticacaoService` |
 | RNF10 | Controle de acesso por perfil (RBAC) | `Perfil`/`Acao` no domínio, verificação no serviço, 403 no controller |
 | RNF12 | Arquitetura em camadas | controller → service → model/policy/repository ([arquitetura](arquitetura.md)) |
 | RNF13 | Código versionado em Git | repositório do projeto, commits pequenos |
