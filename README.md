@@ -10,7 +10,7 @@ O sistema controla uma granja de frango de corte e de poedeiras: lotes de aves, 
 - **Frontend** em React 19, TypeScript, Vite e Tailwind v4, na pasta [`frontend/`](frontend/).
 - **Três perfis** (Gestor, Técnico e Funcionário), com a autorização checada no serviço e não só na tela. A API responde 403 quando a ação não é permitida.
 - **30 casos de uso** implementados, em 8 módulos: acesso e auditoria, lotes, estoque, sanidade, manejo e produção, financeiro, gestão e relatórios, sistema e suporte.
-- **229 testes automatizados** no backend.
+- **231 testes automatizados** no backend.
 
 ### Os desafios do enunciado
 
